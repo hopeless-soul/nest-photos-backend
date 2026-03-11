@@ -4,6 +4,8 @@ import { UpdatePhotoDto } from './dto/update-photo.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Photo } from './entities/photo.entity';
 import { IsNull, Not, Repository } from 'typeorm';
+import { plainToInstance } from 'class-transformer';
+import { PhotoResponseDto } from './dto/photo-response.dto';
 
 @Injectable()
 export class PhotosService {
@@ -26,8 +28,8 @@ export class PhotosService {
     return this.photosRepository.save(photo);
   }
 
-  findAll() {
-    return this.photosRepository.find();
+  async findAll() {
+    return await this.photosRepository.find({ relations: { author: true } }).then(photos => plainToInstance(PhotoResponseDto, photos)); // TODO: is not working
   }
 
   async findOne(id: number) {
@@ -59,9 +61,9 @@ export class PhotosService {
   }
 
   findAllWithDeleted() {
-    return this.photosRepository.find({ 
+    return this.photosRepository.find({
       withDeleted: true,
-      where: { deletedAt: Not(IsNull()) } 
+      where: { deletedAt: Not(IsNull()) }
     });
   }
 }
