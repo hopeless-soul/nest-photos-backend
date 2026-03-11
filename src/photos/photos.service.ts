@@ -18,8 +18,11 @@ export class PhotosService {
     return photo;
   }
 
-  create(createPhotoDto: CreatePhotoDto) {
-    const photo = this.photosRepository.create(createPhotoDto); // Automatically generates an ID
+  create(createPhotoDto: CreatePhotoDto, author: any) {
+    const photo = this.photosRepository.create({
+      ...createPhotoDto,
+      author: { id: author.userId }
+    }); // Automatically generates an ID
     return this.photosRepository.save(photo);
   }
 
@@ -37,7 +40,7 @@ export class PhotosService {
     return await this.photosRepository.save(photo);
   }
 
-  // soft delete
+  // soft delete 
   async remove(id: number): Promise<void> {
     const photo = await this.findPhotoOrThrow(id);
     await this.photosRepository.softRemove(photo);

@@ -1,0 +1,51 @@
+### Users Controller HTTP Requests
+### Base URL: http://localhost:3000
+
+### 1. CREATE USER (POST)
+POST http://localhost:3000/users
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "username": "john_doe",
+  "password": "securepassword123",
+  "roles": ["user"]
+}
+
+### 2. CREATE ADMIN USER (POST)
+POST http://localhost:3000/users
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "username": "admin",
+  "password": "adminpass123",
+  "roles": ["admin"]
+}
+
+### 3. GET ALL USERS
+GET http://localhost:3000/users
+
+### 4. GET USER BY ID
+GET http://localhost:3000/users/1
+
+### 5. UPDATE USER (PATCH)
+PATCH http://localhost:3000/users/1
+Content-Type: application/json
+
+{
+  "email": "newemail@example.com",
+  "username": "updated_username",
+  "password": "newpassword123"
+}
+
+### 6. UPDATE USER ROLES (PATCH)
+PATCH http://localhost:3000/users/1
+Content-Type: application/json
+
+{
+  "roles": ["admin"]
+}
+
+### 7. DELETE USER
+DELETE http://localhost:3000/users/1

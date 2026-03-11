@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { User } from "src/users/entities/user.entity";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn, VersionColumn } from "typeorm";
 
 @Entity()
 export class Photo {
@@ -6,7 +7,7 @@ export class Photo {
     id: number;
 
     @Column({ length: 500 })
-    name: string;
+    title: string;
 
     @Column('text')
     description: string;
@@ -17,12 +18,11 @@ export class Photo {
     @Column('boolean')
     isPublished: boolean;
 
-    @CreateDateColumn()
-    createdAt: Date;                // auto-set on INSERT
+    @ManyToOne(() => User, (user) => user.photos, { onDelete: 'CASCADE' })
+    author: User;
 
-    @UpdateDateColumn()
-    updatedAt: Date;                // auto-set on UPDATE
-
-    @DeleteDateColumn()
-    deletedAt: Date | null;         // enables soft delete
+    @CreateDateColumn() createdAt: Date;
+    @UpdateDateColumn() updatedAt: Date;
+    @DeleteDateColumn() deletedAt: Date | null; // enables soft delete
+    @VersionColumn() version: number;
 }

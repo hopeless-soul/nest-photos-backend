@@ -3,7 +3,7 @@ import { IsBoolean, IsString, IsUrl, MaxLength } from "class-validator";
 export class CreatePhotoDto {
     @IsString()
     @MaxLength(500)
-    name: string;
+    title: string;
 
     @IsString()
     description: string;
