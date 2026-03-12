@@ -39,12 +39,21 @@ export class PhotosService {
     return await this.photosRepository.find({ where, relations: { author: true } }).then(photos => plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true })); // TODO: is not working
   }
 
-  async findOne(id: number) {
-    return this.findPhotoOrThrow(id);
+  async findOne(id: number, user: any) {
+    const photo = await this.findPhotoOrThrow(id);
+    const isAdmin = user.roles.includes(Role.ADMIN);
+    if (!isAdmin && photo.author.id !== user.userId) {
+      throw new NotFoundException(`Photo #${id} not found for current user`);
+    }
+    return photo;
   }
 
-  async update(id: number, updatePhotoDto: UpdatePhotoDto) {
+  async update(id: number, updatePhotoDto: UpdatePhotoDto, user: any) {
     const photo = await this.findPhotoOrThrow(id);
+    const isAdmin = user.roles.includes(Role.ADMIN);
+    if (!isAdmin && photo.author.id !== user.userId) {
+      throw new NotFoundException(`Photo #${id} not found for current user`);
+    }
     Object.assign(photo, updatePhotoDto);
     return await this.photosRepository.save(photo);
   }

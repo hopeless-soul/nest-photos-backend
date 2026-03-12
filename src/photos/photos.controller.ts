@@ -41,14 +41,14 @@ export class PhotosController {
 
   @Get(':id')
   @UseGuards(AuthGuard('jwt'))
-  findOne(@Param('id') id: string) {
-    return this.photosService.findOne(+id);
+  findOne(@Param('id') id: string, @CurrentUser() user: any) {
+    return this.photosService.findOne(+id, user);
   }
 
   @Patch(':id')
   @UseGuards(AuthGuard('jwt'))
-  update(@Param('id') id: string, @Body() updatePhotoDto: UpdatePhotoDto) {
-    return this.photosService.update(+id, updatePhotoDto);
+  update(@Param('id') id: string, @Body() updatePhotoDto: UpdatePhotoDto, @CurrentUser() user: any) {
+    return this.photosService.update(+id, updatePhotoDto, user);
   }
 
   @Delete(':id')
