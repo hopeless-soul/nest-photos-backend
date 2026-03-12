@@ -76,7 +76,8 @@ export class UsersService {
     }
 
     Object.assign(user, updateUserDto);
-    return await this.usersRepository.save(user);
+    const { password, ...result } = await this.usersRepository.save(user);
+    return result;
   }
 
   async remove(id: number) {
