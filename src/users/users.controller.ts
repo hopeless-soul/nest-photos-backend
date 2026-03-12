@@ -17,7 +17,7 @@ export class UsersController {
       username: 'admin3',
       password: '12345678',
       roles: [Role.ADMIN]
-    }, null)
+    }, { roles: [Role.ADMIN] }) // Init admin
   }
 
   @Post()
