@@ -9,6 +9,7 @@ import { AuthController } from './auth.controller';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jst.strategy';
 import { RolesGuard } from './guards/roles.guard';
+import { OptionalJwtGuard } from './guards/optional-jwt.guard';
 
 @Module({
   imports: [
@@ -20,8 +21,8 @@ import { RolesGuard } from './guards/roles.guard';
       useFactory: authConfig,
     }),
   ],
-  providers: [AuthService, LocalStrategy, JwtStrategy, RolesGuard],
+  providers: [AuthService, LocalStrategy, JwtStrategy, RolesGuard, OptionalJwtGuard],
   controllers: [AuthController],
-  exports: [RolesGuard],
+  exports: [RolesGuard, OptionalJwtGuard],
 })
 export class AuthModule { }

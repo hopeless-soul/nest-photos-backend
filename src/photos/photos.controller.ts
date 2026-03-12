@@ -8,6 +8,7 @@ import { CurrentUser } from 'src/auth/decorators/user.decorator';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { Role } from 'src/users/enums/role.enum';
+import { PhotoResponseDto } from './dto/photo-response.dto';
 
 
 @Controller('photos')
@@ -18,39 +19,43 @@ export class PhotosController {
 
   @Post()
   @UseGuards(AuthGuard('jwt'))
-  @HttpCode(HttpStatus.CREATED) // 201
+  @HttpCode(HttpStatus.CREATED)
   create(@Body() createPhotoDto: CreatePhotoDto, @CurrentUser() user: any): Promise<Photo> {
     return this.photosService.create(createPhotoDto, user);
   }
 
   @Get()
   @UseGuards(AuthGuard('jwt'), RolesGuard)
-  @Roles(Role.ADMIN)
-  @HttpCode(HttpStatus.OK) // 200
-  findAll(): Promise<import("c:/Users/hk/Documents/Development/nest/nest-postgre-with-auth/src/photos/dto/photo-response.dto").PhotoResponseDto[]> {
-    return this.photosService.findAll();
+  @Roles(Role.ADMIN, Role.USER)
+  @HttpCode(HttpStatus.OK)
+  findAll(@CurrentUser() user: any): Promise<PhotoResponseDto[]> {
+    return this.photosService.findAll(user);
   }
 
   @Get('deleted')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.ADMIN)
   findAllWithDeleted() {
     return this.photosService.findAllWithDeleted();
   }
 
   @Get(':id')
+  @UseGuards(AuthGuard('jwt'))
   findOne(@Param('id') id: string) {
     return this.photosService.findOne(+id);
   }
 
   @Patch(':id')
+  @UseGuards(AuthGuard('jwt'))
   update(@Param('id') id: string, @Body() updatePhotoDto: UpdatePhotoDto) {
     return this.photosService.update(+id, updatePhotoDto);
   }
 
   @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT) // 204
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.ADMIN)
+  @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id') id: string) {
     return this.photosService.remove(+id);
   }
-
-  
 }

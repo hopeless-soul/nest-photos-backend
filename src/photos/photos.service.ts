@@ -6,6 +6,7 @@ import { Photo } from './entities/photo.entity';
 import { IsNull, Not, Repository } from 'typeorm';
 import { plainToInstance } from 'class-transformer';
 import { PhotoResponseDto } from './dto/photo-response.dto';
+import { Role } from 'src/users/enums/role.enum';
 
 @Injectable()
 export class PhotosService {
@@ -28,8 +29,14 @@ export class PhotosService {
     return this.photosRepository.save(photo);
   }
 
-  async findAll() {
-    return await this.photosRepository.find({ relations: { author: true } }).then(photos => plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true })); // TODO: is not working
+  async findAll(user: any) {
+    const isAdmin = user.roles.includes(Role.ADMIN);
+
+    const where = isAdmin
+      ? {}
+      : { author: { id: user.userId } };  // ← filter by relation, not top-level id
+
+    return await this.photosRepository.find({ where, relations: { author: true } }).then(photos => plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true })); // TODO: is not working
   }
 
   async findOne(id: number) {

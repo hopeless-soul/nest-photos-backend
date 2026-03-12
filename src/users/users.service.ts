@@ -5,7 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { IsNull, Not, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { find } from 'rxjs';
+import { Role } from './enums/role.enum';
 
 @Injectable()
 export class UsersService {
@@ -20,7 +20,7 @@ export class UsersService {
     return user;
   }
 
-  async create(createUserDto: CreateUserDto) {
+  async create(createUserDto: CreateUserDto, currentUser: any) {
     const exists = await this.usersRepository.findOneBy([
       { email: createUserDto.email },
       { username: createUserDto.username },
@@ -29,8 +29,14 @@ export class UsersService {
       throw new ConflictException('Email or username already exists');
     }
 
+    // only admins can assign roles — everyone else gets USER by default
+    const roles = currentUser?.roles?.includes(Role.ADMIN)
+      ? (createUserDto.roles ?? [Role.USER])
+      : [Role.USER];
+
     const user = this.usersRepository.create({
       ...createUserDto,
+      roles,
       password: await bcrypt.hash(createUserDto.password, 10),
     });
     const { password, ...result } = await this.usersRepository.save(user);
