@@ -1,5 +1,7 @@
+import { Expose } from "class-transformer";
+
 export class AuthorDto {
-    id: number;
-    username: string;
-    email: string;
+    @Expose() id: number;
+    @Expose() username: string;
+    @Expose() email: string;
 }

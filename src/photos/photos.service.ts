@@ -29,7 +29,7 @@ export class PhotosService {
   }
 
   async findAll() {
-    return await this.photosRepository.find({ relations: { author: true } }).then(photos => plainToInstance(PhotoResponseDto, photos)); // TODO: is not working
+    return await this.photosRepository.find({ relations: { author: true } }).then(photos => plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true })); // TODO: is not working
   }
 
   async findOne(id: number) {

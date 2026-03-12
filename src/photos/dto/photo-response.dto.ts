@@ -1,11 +1,12 @@
+import { Expose, Type } from "class-transformer";
 import { AuthorDto } from "./author.dto";
 
 export class PhotoResponseDto {
-    id: number;
-    title: string;
-    description: string;
-    url: string;
-    isPublished: boolean;
-    createdAt: Date;
-    author: AuthorDto;
+    @Expose() id: number;
+    @Expose() title: string;
+    @Expose() description: string;
+    @Expose() url: string;
+    @Expose() isPublished: boolean;
+    @Expose() createdAt: Date;
+    @Expose() @Type(() => AuthorDto) author: AuthorDto;
 }
