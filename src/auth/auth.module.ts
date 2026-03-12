@@ -8,6 +8,7 @@ import { UsersModule } from 'src/users/users.module';
 import { AuthController } from './auth.controller';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jst.strategy';
+import { RolesGuard } from './guards/roles.guard';
 
 @Module({
   imports: [
@@ -17,9 +18,10 @@ import { JwtStrategy } from './strategies/jst.strategy';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: authConfig,
-    })
+    }),
   ],
-  providers: [AuthService, LocalStrategy, JwtStrategy],
-  controllers: [AuthController]
+  providers: [AuthService, LocalStrategy, JwtStrategy, RolesGuard],
+  controllers: [AuthController],
+  exports: [RolesGuard],
 })
-export class AuthModule {}
+export class AuthModule { }

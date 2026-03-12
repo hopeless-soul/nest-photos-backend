@@ -5,6 +5,10 @@ import { CreatePhotoDto } from './dto/create-photo.dto';
 import { UpdatePhotoDto } from './dto/update-photo.dto';
 import { Photo } from './entities/photo.entity';
 import { CurrentUser } from 'src/auth/decorators/user.decorator';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/auth/decorators/roles.decorator';
+import { Role } from 'src/users/enums/role.enum';
+
 
 @Controller('photos')
 export class PhotosController {
@@ -20,8 +24,10 @@ export class PhotosController {
   }
 
   @Get()
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.ADMIN)
   @HttpCode(HttpStatus.OK) // 200
-  findAll() {
+  findAll(): Promise<import("c:/Users/hk/Documents/Development/nest/nest-postgre-with-auth/src/photos/dto/photo-response.dto").PhotoResponseDto[]> {
     return this.photosService.findAll();
   }
 
