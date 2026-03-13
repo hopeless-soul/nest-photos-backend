@@ -14,8 +14,12 @@ import { QueryPhotoDto } from './dto/query-photo.dto';
 
 @Controller('photos')
 export class PhotosController {
-  constructor(private readonly photosService: PhotosService) {
-
+  constructor(private readonly photosService: PhotosService) {}
+  
+  @Get('public')
+  @HttpCode(HttpStatus.OK)
+  getPublicFeed(): Promise<PhotoResponseDto[]> {
+    return this.photosService.getPublicFeed();
   }
 
   @Post()
@@ -34,6 +38,13 @@ export class PhotosController {
     @Query() query: QueryPhotoDto
   ): Promise<PhotoResponseDto[]> {
     return this.photosService.findAll(user, query);
+  }
+
+  @Get('feed')
+  @UseGuards(AuthGuard('jwt'))
+  @HttpCode(HttpStatus.OK)
+  getFeed(): Promise<PhotoResponseDto[]> {
+    return this.photosService.getFeed();
   }
 
   @Get('deleted')

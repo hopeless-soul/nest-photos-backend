@@ -1,4 +1,4 @@
-import { IsBoolean, IsOptional } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export class QueryPhotoDto {
@@ -6,4 +6,9 @@ export class QueryPhotoDto {
     @IsBoolean()
     @Transform(({ value }) => value === 'true')
     published?: boolean;
+
+    @IsOptional()
+    @IsInt()
+    @Transform(({ value }) => parseInt(value, 10))
+    authorId?: number;
 }

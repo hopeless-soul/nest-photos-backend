@@ -42,6 +42,9 @@ export class PhotosService {
       where.isPublished = query.published;
     }
 
+    // admin can filter by specific authorId
+    if (isAdmin && query.authorId) where.author = { id: query.authorId };
+
     return await this.photosRepository.find({
       where,
       relations: { author: true },
@@ -92,4 +95,24 @@ export class PhotosService {
       where: { deletedAt: Not(IsNull()) }
     });
   }
+
+  async getFeed(): Promise<PhotoResponseDto[]> {
+    const photos = await this.photosRepository.find({
+      where: { isPublished: true },
+      relations: { author: true },
+      order: { createdAt: 'DESC' },
+    });
+    return plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true });
+  }
+
+  async getPublicFeed(): Promise<PhotoResponseDto[]> {
+    const photos = await this.photosRepository.find({
+      where: { isPublished: true },
+      relations: { author: true },
+      order: { createdAt: 'DESC' },
+      take: 2,
+    });
+    return plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true });
+  }
+
 }
