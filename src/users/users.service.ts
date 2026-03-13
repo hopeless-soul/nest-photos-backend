@@ -3,9 +3,11 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
-import { IsNull, Not, Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { Role } from './enums/role.enum';
+import { QueryUserDto } from './dto/query-user.dto';
+import { Between, ILike, MoreThanOrEqual, LessThanOrEqual, Not, IsNull, Repository } from 'typeorm';
+
 
 @Injectable()
 export class UsersService {
@@ -43,8 +45,17 @@ export class UsersService {
     return result;
   }
 
-  findAll() {
-    return this.usersRepository.find();
+  findAll(query: QueryUserDto) {
+    const where: any = {};
+    if (query.id) where.id = query.id;
+    if (query.email) where.email = ILike(`%${query.email}%`);
+    if (query.username) where.username = ILike(`%${query.username}%`);
+    if (query.from && query.to) where.createdAt = Between(new Date(query.from), new Date(query.to));
+    else if (query.from) where.createdAt = MoreThanOrEqual(new Date(query.from));
+    else if (query.to) where.createdAt = LessThanOrEqual(new Date(query.to));
+
+    return this.usersRepository.find({ where, order: { createdAt: 'DESC' } });
+
   }
 
   findOne(id: number): Promise<User> {

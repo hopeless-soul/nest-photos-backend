@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, HttpStatus, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, HttpCode, HttpStatus, UseGuards, Query } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -8,16 +8,17 @@ import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { CurrentUser } from 'src/auth/decorators/user.decorator';
 import { OptionalJwtGuard } from 'src/auth/guards/optional-jwt.guard';
+import { QueryUserDto } from './dto/query-user.dto';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {
-    this.usersService.create({
-      email: 'admin@test.com',
-      username: 'admin3',
-      password: '12345678',
-      roles: [Role.ADMIN]
-    }, { roles: [Role.ADMIN] }) // Init admin
+    // this.usersService.create({
+    //   email: 'admin@test.com',
+    //   username: 'admin3',
+    //   password: '12345678',
+    //   roles: [Role.ADMIN]
+    // }, { roles: [Role.ADMIN] }) // Init admin
   }
 
   @Post()
@@ -34,8 +35,8 @@ export class UsersController {
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(Role.ADMIN)
   @HttpCode(HttpStatus.OK)
-  findAll() {
-    return this.usersService.findAll();
+  findAll(@Query() query: QueryUserDto) {
+    return this.usersService.findAll(query);
   }
 
   @Get(':id')

@@ -3,11 +3,12 @@ import { CreatePhotoDto } from './dto/create-photo.dto';
 import { UpdatePhotoDto } from './dto/update-photo.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Photo } from './entities/photo.entity';
-import { IsNull, Not, Repository } from 'typeorm';
 import { plainToInstance } from 'class-transformer';
 import { PhotoResponseDto } from './dto/photo-response.dto';
 import { Role } from 'src/users/enums/role.enum';
 import { QueryPhotoDto } from './dto/query-photo.dto';
+import { Between, ILike, MoreThanOrEqual, LessThanOrEqual, Not, IsNull, Repository } from 'typeorm';
+
 
 @Injectable()
 export class PhotosService {
@@ -32,25 +33,25 @@ export class PhotosService {
 
   async findAll(user: any, query: QueryPhotoDto = {}) {
     const isAdmin = user.roles.includes(Role.ADMIN);
+    const where: any = isAdmin ? {} : { author: { id: user.userId } };
 
-    const where: any = isAdmin
-      ? {}
-      : { author: { id: user.userId } };  // ← filter by relation, not top-level id
+    if (query.id) where.id = query.id;
+    if (query.published !== undefined) where.isPublished = query.published;
+    if (query.authorId) where.author = { id: query.authorId };
+    if (query.authorEmail) where.author = { ...where.author, email: ILike(`%${query.authorEmail}%`) };
+    if (query.authorUsername) where.author = { ...where.author, username: ILike(`%${query.authorUsername}%`) };
+    if (query.from && query.to) where.createdAt = Between(new Date(query.from), new Date(query.to));
+    else if (query.from) where.createdAt = MoreThanOrEqual(new Date(query.from));
+    else if (query.to) where.createdAt = LessThanOrEqual(new Date(query.to));
 
-    // apply published filter if provided
-    if (query.published !== undefined) {
-      where.isPublished = query.published;
-    }
-
-    // admin can filter by specific authorId
-    if (isAdmin && query.authorId) where.author = { id: query.authorId };
-
-    return await this.photosRepository.find({
+    const photos = await this.photosRepository.find({
       where,
       relations: { author: true },
       order: { createdAt: 'DESC' },
-    }).then(photos => plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true }));
+    });
+    return plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true });
   }
+
 
   async findOne(id: number, user: any) {
     const photo = await this.findPhotoOrThrow(id);
