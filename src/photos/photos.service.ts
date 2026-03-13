@@ -7,6 +7,7 @@ import { IsNull, Not, Repository } from 'typeorm';
 import { plainToInstance } from 'class-transformer';
 import { PhotoResponseDto } from './dto/photo-response.dto';
 import { Role } from 'src/users/enums/role.enum';
+import { QueryPhotoDto } from './dto/query-photo.dto';
 
 @Injectable()
 export class PhotosService {
@@ -29,14 +30,23 @@ export class PhotosService {
     return this.photosRepository.save(photo);
   }
 
-  async findAll(user: any) {
+  async findAll(user: any, query: QueryPhotoDto = {}) {
     const isAdmin = user.roles.includes(Role.ADMIN);
 
-    const where = isAdmin
+    const where: any = isAdmin
       ? {}
       : { author: { id: user.userId } };  // ← filter by relation, not top-level id
 
-    return await this.photosRepository.find({ where, relations: { author: true } }).then(photos => plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true })); // TODO: is not working
+    // apply published filter if provided
+    if (query.published !== undefined) {
+      where.isPublished = query.published;
+    }
+
+    return await this.photosRepository.find({
+      where,
+      relations: { author: true },
+      order: { createdAt: 'DESC' },
+    }).then(photos => plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true }));
   }
 
   async findOne(id: number, user: any) {

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, HttpCode, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, HttpCode, UseGuards, Query } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { PhotosService } from './photos.service';
 import { CreatePhotoDto } from './dto/create-photo.dto';
@@ -9,12 +9,13 @@ import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { Role } from 'src/users/enums/role.enum';
 import { PhotoResponseDto } from './dto/photo-response.dto';
+import { QueryPhotoDto } from './dto/query-photo.dto';
 
 
 @Controller('photos')
 export class PhotosController {
   constructor(private readonly photosService: PhotosService) {
-    
+
   }
 
   @Post()
@@ -28,8 +29,11 @@ export class PhotosController {
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(Role.ADMIN, Role.USER)
   @HttpCode(HttpStatus.OK)
-  findAll(@CurrentUser() user: any): Promise<PhotoResponseDto[]> {
-    return this.photosService.findAll(user);
+  findAll(
+    @CurrentUser() user: any,
+    @Query() query: QueryPhotoDto
+  ): Promise<PhotoResponseDto[]> {
+    return this.photosService.findAll(user, query);
   }
 
   @Get('deleted')

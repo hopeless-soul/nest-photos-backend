@@ -15,7 +15,8 @@ export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => (
 
   synchronize: true,  
   
-  dropSchema: config.get('NODE_ENV') === 'development', // Drop schema on dev startup to clear corrupted data  logging: false,
+  dropSchema: config.get('NODE_ENV') === 'development', // Drop schema on dev startup to clear corrupted data  
+  logging: true,
   
   // migrations:  [__dirname + '/../migrations/*{.ts,.js}'],
   // synchronize: config.get('NODE_ENV') !== 'production', // ⚠️ never true in prod
