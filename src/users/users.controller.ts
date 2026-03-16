@@ -31,6 +31,18 @@ export class UsersController {
     return this.usersService.create(createUserDto, currentUser);
   }
 
+  @Get('me')
+  @UseGuards(AuthGuard('jwt'))
+  getMe(@CurrentUser() user: any) {
+    return this.usersService.findOne(user.userId);
+  }
+
+  @Patch('me')
+  @UseGuards(AuthGuard('jwt'))
+  updateMe(@CurrentUser() user: any, @Body() updateUserDto: UpdateUserDto) {
+    return this.usersService.update(user.userId, updateUserDto);
+  }
+
   @Get()
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(Role.ADMIN)
