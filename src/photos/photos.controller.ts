@@ -14,7 +14,7 @@ import { QueryPhotoDto } from './dto/query-photo.dto';
 
 @Controller('photos')
 export class PhotosController {
-  constructor(private readonly photosService: PhotosService) {}
+  constructor(private readonly photosService: PhotosService) { }
 
   @Get('public')
   @HttpCode(HttpStatus.OK)
@@ -26,7 +26,7 @@ export class PhotosController {
   @UseGuards(AuthGuard('jwt'))
   @HttpCode(HttpStatus.CREATED)
   create(@Body() createPhotoDto: CreatePhotoDto, @CurrentUser() user: any): Promise<Photo> {
-    console.log('incoming body:', createPhotoDto); 
+    console.log('incoming body:', createPhotoDto);
     return this.photosService.create(createPhotoDto, user);
   }
 
@@ -78,5 +78,13 @@ export class PhotosController {
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id') id: string) {
     return this.photosService.remove(+id);
+  }
+
+  @Get('stats/daily')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.ADMIN)
+  @HttpCode(HttpStatus.OK)
+  getDailyStats(): Promise<{ date: string; count: number }[]> {
+    return this.photosService.getDailyStats();
   }
 }
