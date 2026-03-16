@@ -13,7 +13,7 @@ export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => (
   // entities: [__dirname + '/../**/*.entity{.ts,.js}'],
   entities: [Photo, User], // Specifies allowed entities explicitly for the connection
   
-  synchronize: false,  
+  synchronize: true,  
   autoLoadEntities: true,
   
   // dropSchema: config.get('NODE_ENV') === 'development', // Drop schema on dev startup to clear corrupted data  
