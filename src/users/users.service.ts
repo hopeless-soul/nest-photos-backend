@@ -56,7 +56,6 @@ export class UsersService {
     if (query.role) { where.roles = ArrayContains([query.role]); }
 
     return this.usersRepository.find({ where, order: { createdAt: 'DESC' } });
-
   }
 
   findOne(id: number): Promise<User> {
@@ -79,6 +78,14 @@ export class UsersService {
     if (!user) throw new NotFoundException(`User with email ${email} not found`);
     return user;
   }
+
+  async getPublicProfile(username: string) {
+    const user = await this.usersRepository.findOneBy({ username });
+    if (!user) throw new NotFoundException(`User ${username} not found`);
+    const { password, ...result } = user;
+    return result;
+  }
+
 
   async update(id: number, updateUserDto: UpdateUserDto) {
     const user = await this.findUserOrThrow(id);

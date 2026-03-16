@@ -46,6 +46,11 @@ export class UsersController {
     return this.usersService.findOne(+id);
   }
 
+  @Get('public/:username')
+  getPublicProfile(@Param('username') username: string) {
+    return this.usersService.getPublicProfile(username);
+  }
+
   @Patch(':id')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(Role.ADMIN)

@@ -62,6 +62,16 @@ export class PhotosService {
     return photo;
   }
 
+  async getPublicUserPhotos(username: string) {
+    const photos = await this.photosRepository.find({
+      where: { isPublished: true, author: { username } },
+      relations: { author: true },
+      order: { createdAt: 'DESC' },
+    });
+    return plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true });
+  }
+
+
   async update(id: number, updatePhotoDto: UpdatePhotoDto, user: any) {
     const photo = await this.findPhotoOrThrow(id);
     const isAdmin = user.roles.includes(Role.ADMIN);
