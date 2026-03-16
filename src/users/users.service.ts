@@ -6,7 +6,7 @@ import { User } from './entities/user.entity';
 import * as bcrypt from 'bcrypt';
 import { Role } from './enums/role.enum';
 import { QueryUserDto } from './dto/query-user.dto';
-import { Between, ILike, MoreThanOrEqual, LessThanOrEqual, Not, IsNull, Repository } from 'typeorm';
+import { Between, ILike, MoreThanOrEqual, LessThanOrEqual, Not, IsNull, Repository, ArrayContains } from 'typeorm';
 
 
 @Injectable()
@@ -53,6 +53,7 @@ export class UsersService {
     if (query.from && query.to) where.createdAt = Between(new Date(query.from), new Date(query.to));
     else if (query.from) where.createdAt = MoreThanOrEqual(new Date(query.from));
     else if (query.to) where.createdAt = LessThanOrEqual(new Date(query.to));
+    if (query.role) { where.roles = ArrayContains([query.role]); }
 
     return this.usersRepository.find({ where, order: { createdAt: 'DESC' } });
 
