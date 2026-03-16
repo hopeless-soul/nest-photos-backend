@@ -22,6 +22,14 @@ export class PhotosController {
     return this.photosService.getPublicFeed();
   }
 
+  @Get('stats/daily')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.ADMIN)
+  @HttpCode(HttpStatus.OK)
+  getDailyStats(): Promise<{ date: string; count: number }[]> {
+    return this.photosService.getDailyStats();
+  }
+
   @Post()
   @UseGuards(AuthGuard('jwt'))
   @HttpCode(HttpStatus.CREATED)
@@ -78,13 +86,5 @@ export class PhotosController {
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id') id: string) {
     return this.photosService.remove(+id);
-  }
-
-  @Get('stats/daily')
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
-  @Roles(Role.ADMIN)
-  @HttpCode(HttpStatus.OK)
-  getDailyStats(): Promise<{ date: string; count: number }[]> {
-    return this.photosService.getDailyStats();
   }
 }
