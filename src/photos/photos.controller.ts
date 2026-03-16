@@ -26,6 +26,7 @@ export class PhotosController {
   @UseGuards(AuthGuard('jwt'))
   @HttpCode(HttpStatus.CREATED)
   create(@Body() createPhotoDto: CreatePhotoDto, @CurrentUser() user: any): Promise<Photo> {
+    console.log('incoming body:', createPhotoDto); 
     return this.photosService.create(createPhotoDto, user);
   }
 

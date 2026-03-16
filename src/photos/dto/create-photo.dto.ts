@@ -7,8 +7,11 @@ export class CreatePhotoDto {
 
     @IsString()
     description: string;
-    
-    @IsUrl()
+
+    @IsUrl({
+        require_protocol: true, // must have http:// or https://
+        require_tld: false, // allows localhost and local addresses
+    }, { message: 'url must be a valid URL' })
     url: string;
 
     @IsBoolean()
