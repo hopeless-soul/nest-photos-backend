@@ -1,5 +1,6 @@
 import { User } from "src/users/entities/user.entity";
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn, VersionColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn, VersionColumn } from "typeorm";
+import { Comment } from "src/comments/entities/comment.entity";
 
 @Entity()
 export class Photo {
@@ -20,6 +21,9 @@ export class Photo {
 
     @ManyToOne(() => User, (user) => user.photos, { onDelete: 'CASCADE' })
     author: User;
+
+    @OneToMany(() => Comment, (comment) => comment.photo, { eager: true })
+    comments: Comment[];
 
     @CreateDateColumn() createdAt: Date;
     @UpdateDateColumn() updatedAt: Date;

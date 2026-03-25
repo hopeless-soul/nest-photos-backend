@@ -2,6 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { Photo } from '../photos/entities/photo.entity';
 import { User } from '../users/entities/user.entity';
+import { Comment } from 'src/comments/entities/comment.entity';
 
 export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => ({
   type: 'postgres',
@@ -11,14 +12,15 @@ export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => (
   password: config.get<string>('DB_PASSWORD'),
   database: config.get<string>('DB_NAME'),
   // entities: [__dirname + '/../**/*.entity{.ts,.js}'],
-  entities: [Photo, User], // Specifies allowed entities explicitly for the connection
+  entities: [Photo, User, Comment], // Specifies allowed entities explicitly for the connection
   
-  synchronize: false,  
+  // synchronize: false,  // For prod + vercel
+  synchronize: true,  
   autoLoadEntities: true,
   
   // dropSchema: config.get('NODE_ENV') === 'development', // Drop schema on dev startup to clear corrupted data  
-  logging: true,
-  ssl: { rejectUnauthorized: false }, // required for Neon
+  // logging: true,
+  // ssl: { rejectUnauthorized: false }, // required for Neon
   
   // migrations:  [__dirname + '/../migrations/*{.ts,.js}'],
   // synchronize: config.get('NODE_ENV') !== 'production', // ⚠️ never true in prod

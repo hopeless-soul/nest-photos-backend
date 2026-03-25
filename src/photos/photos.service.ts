@@ -47,7 +47,7 @@ export class PhotosService {
 
     const photos = await this.photosRepository.find({
       where,
-      relations: { author: true },
+      relations: { comments: true, author: true },
       order: { createdAt: 'DESC' },
     });
     return plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true });

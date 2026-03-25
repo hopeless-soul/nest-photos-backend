@@ -1,0 +1,90 @@
+import {
+    Controller,
+    Get,
+    Post,
+    Body,
+    Patch,
+    Param,
+    Delete,
+    HttpStatus,
+    HttpCode,
+    UseGuards,
+    ParseIntPipe,
+} from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+
+import { CommentsService } from './comments.service';
+import { CreateCommentDto } from './dto/create-comment.dto';
+import { UpdateCommentDto } from './dto/update-comment.dto';
+import { Comment } from './entities/comment.entity';
+import { CurrentUser } from 'src/auth/decorators/user.decorator';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/auth/decorators/roles.decorator';
+import { Role } from 'src/users/enums/role.enum';
+
+@Controller('comments')
+export class CommentsController {
+    constructor(private readonly commentsService: CommentsService) { }
+
+    @Post()
+    @UseGuards(AuthGuard('jwt'))
+    @HttpCode(HttpStatus.CREATED)
+    create(
+        @Body() createCommentDto: CreateCommentDto,
+        @CurrentUser() user: any,
+    ): Promise<Comment> {
+        return this.commentsService.create(createCommentDto, user);
+    }
+
+    @Get('photo/:photoId')
+    @HttpCode(HttpStatus.OK)
+    findAllByPhoto(
+        @Param('photoId', ParseIntPipe) photoId: number,
+    ): Promise<Comment[]> {
+        return this.commentsService.findAll(photoId);
+    }
+
+    @Get(':id')
+    @UseGuards(AuthGuard('jwt'))
+    @HttpCode(HttpStatus.OK)
+    findOne(@Param('id', ParseIntPipe) id: number): Promise<Comment> {
+        return this.commentsService.findOne(id);
+    }
+
+    @Patch(':id')
+    @UseGuards(AuthGuard('jwt'))
+    @HttpCode(HttpStatus.OK)
+    update(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() updateCommentDto: UpdateCommentDto,
+        @CurrentUser() user: any,
+    ): Promise<Comment> {
+        return this.commentsService.update(id, updateCommentDto, user);
+    }
+
+    @Delete(':id')
+    @UseGuards(AuthGuard('jwt'))
+    @HttpCode(HttpStatus.NO_CONTENT)
+    softDelete(
+        @Param('id', ParseIntPipe) id: number,
+        @CurrentUser() user: any,
+    ): Promise<void> {
+        // Note: Similar to update, verify ownership or ADMIN role before deleting.
+        return this.commentsService.softDelete(id, user);
+    }
+
+    @Patch(':id/restore')
+    @UseGuards(AuthGuard('jwt'), RolesGuard)
+    @Roles(Role.ADMIN)
+    @HttpCode(HttpStatus.OK)
+    restore(@Param('id', ParseIntPipe) id: number): Promise<void> {
+        return this.commentsService.restore(id);
+    }
+
+    @Delete(':id/hard')
+    @UseGuards(AuthGuard('jwt'), RolesGuard)
+    @HttpCode(HttpStatus.NO_CONTENT)
+    hardDelete(@Param('id', ParseIntPipe) id: number): Promise<void> {
+        return this.commentsService.hardDelete(id);
+    }
+}
