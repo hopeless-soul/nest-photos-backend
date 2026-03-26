@@ -1,4 +1,5 @@
 import { Exclude, Expose } from "class-transformer";
+import { User } from '../../users/entities/user.entity';
 
 @Exclude()
 export class CommentResponseDto {
@@ -6,6 +7,8 @@ export class CommentResponseDto {
     @Expose() body: string;
     @Expose() authorId: number;
     @Expose() createdAt: Date;
+
+    @Expose() author: User; 
 
     constructor(partial: Partial<CommentResponseDto>) {
         Object.assign(this, partial);
