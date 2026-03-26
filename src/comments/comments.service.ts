@@ -59,8 +59,7 @@ export class CommentsService {
         const comment = await this.findOne(id);
 
         // Allow deletion if owner OR admin
-        if (comment.authorId !== user.id || user.role !== Role.ADMIN) {
-            console.log(`${comment.authorId} !== ${user.id} || ${user.role} !== ${Role.ADMIN} : ${comment.authorId !== user.id || user.role !== Role.ADMIN}`)
+        if (comment.authorId !== user.userId && !user.roles?.includes(Role.ADMIN)) {
             throw new ForbiddenException('You do not have permission to delete this comment');
         }
 
