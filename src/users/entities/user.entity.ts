@@ -22,6 +22,12 @@ export class User {
     @Column({ default: true })
     isActive: boolean;
 
+    @Column({ length: 500, nullable: true, default: null })
+    avatarUrl: string | null;
+
+    @Column({ type: 'text', nullable: true, default: null })
+    bio: string | null;
+
     @OneToMany(() => Photo, photo => photo.author)
     photos: Photo[];
 

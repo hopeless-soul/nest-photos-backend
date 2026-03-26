@@ -1,4 +1,4 @@
-import { IsArray, IsEmail, IsEnum, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
+import { IsArray, IsEmail, IsEnum, IsOptional, IsString, IsUrl, MaxLength, MinLength } from "class-validator";
 import { Role } from "../enums/role.enum";
 
 export class CreateUserDto {
@@ -18,4 +18,14 @@ export class CreateUserDto {
     @IsEnum(Role, { each: true })
     @IsOptional()
     roles?: Role[];
+
+    @IsUrl()
+    @MaxLength(500)
+    @IsOptional()
+    avatarUrl?: string;
+
+    @IsString()
+    @MaxLength(300)
+    @IsOptional()
+    bio?: string;
 }
