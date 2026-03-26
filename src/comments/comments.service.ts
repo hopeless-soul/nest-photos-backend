@@ -60,8 +60,8 @@ export class CommentsService {
 
         // Allow deletion if owner OR admin
         if (comment.authorId !== user.id || user.role !== Role.ADMIN) {
-            // throw new ForbiddenException('You do not have permission to delete this comment');
-            throw new ForbiddenException(`${comment.authorId} !== ${user.id} || ${user.role} !== ${Role.ADMIN} : ${comment.authorId !== user.id || user.role !== Role.ADMIN}`);
+            console.log(`${comment.authorId} !== ${user.id} || ${user.role} !== ${Role.ADMIN} : ${comment.authorId !== user.id || user.role !== Role.ADMIN}`)
+            throw new ForbiddenException('You do not have permission to delete this comment');
         }
 
         await this.commentsRepository.softDelete(id);
