@@ -6,7 +6,7 @@ import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { CommentResponseDto } from './dto/comment-response.dto';
 import { Comment } from './entities/comment.entity';
-import { Role } from 'src/users/enums/role.enum';
+import { Role } from '../users/enums/role.enum';
 
 @Injectable()
 export class CommentsService {

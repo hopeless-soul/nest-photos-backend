@@ -5,12 +5,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Photo } from './entities/photo.entity';
 import { plainToInstance } from 'class-transformer';
 import { PhotoResponseDto } from './dto/photo-response.dto';
-import { Role } from 'src/users/enums/role.enum';
 import { QueryPhotoDto } from './dto/query-photo.dto';
 import { Between, ILike, MoreThanOrEqual, LessThanOrEqual, Not, IsNull, Repository } from 'typeorm';
 import { format } from 'date-fns';
 import { LikesService } from '../likes/likes.service';
 import { BookmarksService } from '../bookmarks/bookmarks.service';
+import { Role } from '../users/enums/role.enum';
 
 
 @Injectable()

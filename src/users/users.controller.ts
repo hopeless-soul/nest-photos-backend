@@ -4,11 +4,12 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { Role } from './enums/role.enum';
 import { AuthGuard } from '@nestjs/passport';
-import { RolesGuard } from 'src/auth/guards/roles.guard';
-import { Roles } from 'src/auth/decorators/roles.decorator';
-import { CurrentUser } from 'src/auth/decorators/user.decorator';
-import { OptionalJwtGuard } from 'src/auth/guards/optional-jwt.guard';
+
 import { QueryUserDto } from './dto/query-user.dto';
+import { OptionalJwtGuard } from '../auth/guards/optional-jwt.guard';
+import { CurrentUser } from '../auth/decorators/user.decorator';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 
 @Controller('users')
 export class UsersController {

@@ -4,12 +4,12 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { authConfig } from './auth.config';
 import { PassportModule } from '@nestjs/passport';
-import { UsersModule } from 'src/users/users.module';
 import { AuthController } from './auth.controller';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jst.strategy';
 import { RolesGuard } from './guards/roles.guard';
 import { OptionalJwtGuard } from './guards/optional-jwt.guard';
+import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [

@@ -1,11 +1,11 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
-import { PhotoResponseDto } from 'src/photos/dto/photo-response.dto';
-import { Photo } from 'src/photos/entities/photo.entity';
-import { LikesService } from 'src/likes/likes.service';
 import { Repository } from 'typeorm';
 import { Bookmark } from './entities/bookmark.entity';
+import { Photo } from '../photos/entities/photo.entity';
+import { LikesService } from '../likes/likes.service';
+import { PhotoResponseDto } from '../photos/dto/photo-response.dto';
 
 @Injectable()
 export class BookmarksService {

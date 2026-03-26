@@ -1,8 +1,8 @@
 import { Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { CurrentUser } from 'src/auth/decorators/user.decorator';
-import { PhotoResponseDto } from 'src/photos/dto/photo-response.dto';
 import { BookmarksService } from './bookmarks.service';
+import { CurrentUser } from '../auth/decorators/user.decorator';
+import { PhotoResponseDto } from '../photos/dto/photo-response.dto';
 
 @Controller('users/me/bookmarks')
 // Applying the guard at class level means every route in this controller

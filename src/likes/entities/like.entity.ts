@@ -1,6 +1,7 @@
-import { Photo } from 'src/photos/entities/photo.entity';
-import { User } from 'src/users/entities/user.entity';
+
 import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
+import { User } from '../../users/entities/user.entity';
+import { Photo } from '../../photos/entities/photo.entity';
 
 // @Unique at the class level creates a composite unique constraint across
 // both columns in the database — one like per user per photo, enforced at DB level.

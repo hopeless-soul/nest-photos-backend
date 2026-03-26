@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Photo } from 'src/photos/entities/photo.entity';
-import { LikesModule } from 'src/likes/likes.module';
 import { Bookmark } from './entities/bookmark.entity';
 import { BookmarksController } from './bookmarks.controller';
 import { BookmarksService } from './bookmarks.service';
+import { Photo } from '../photos/entities/photo.entity';
+import { LikesModule } from '../likes/likes.module';
 
 // Circular dependency avoidance:
 // PhotosModule imports BookmarksModule (for isSaved enrichment).

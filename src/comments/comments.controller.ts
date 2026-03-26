@@ -17,11 +17,12 @@ import { CommentsService } from './comments.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { Comment } from './entities/comment.entity';
-import { CurrentUser } from 'src/auth/decorators/user.decorator';
-import { RolesGuard } from 'src/auth/guards/roles.guard';
-import { Roles } from 'src/auth/decorators/roles.decorator';
-import { Role } from 'src/users/enums/role.enum';
+
 import { CommentResponseDto } from './dto/comment-response.dto';
+import { CurrentUser } from '../auth/decorators/user.decorator';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Role } from '../users/enums/role.enum';
+import { Roles } from '../auth/decorators/roles.decorator';
 
 @Controller('comments')
 export class CommentsController {
