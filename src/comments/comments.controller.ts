@@ -21,6 +21,7 @@ import { CurrentUser } from 'src/auth/decorators/user.decorator';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { Role } from 'src/users/enums/role.enum';
+import { CommentResponseDto } from './dto/comment-response.dto';
 
 @Controller('comments')
 export class CommentsController {
@@ -40,7 +41,7 @@ export class CommentsController {
     @HttpCode(HttpStatus.OK)
     findAllByPhoto(
         @Param('photoId', ParseIntPipe) photoId: number,
-    ): Promise<Comment[]> {
+    ): Promise<CommentResponseDto[]> {
         return this.commentsService.findAll(photoId);
     }
 
