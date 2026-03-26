@@ -20,7 +20,7 @@ export class BookmarksService {
     async save(photoId: number, user: any): Promise<PhotoResponseDto> {
         const photo = await this.photosRepository.findOne({
             where: { id: photoId },
-            relations: { author: true, comments: true },
+            relations: { author: true, comments: { author: true } },
         });
         if (!photo) throw new NotFoundException(`Photo #${photoId} not found`);
 
@@ -65,6 +65,7 @@ export class BookmarksService {
             .innerJoinAndSelect('bookmark.photo', 'photo', 'photo.deletedAt IS NULL')
             .leftJoinAndSelect('photo.author', 'author')
             .leftJoinAndSelect('photo.comments', 'comments')
+            .leftJoinAndSelect('comments.author', 'commentAuthor')
             .where('bookmark.userId = :userId', { userId })
             .orderBy('bookmark.createdAt', 'DESC')
             .getMany();

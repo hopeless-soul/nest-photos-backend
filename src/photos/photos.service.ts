@@ -44,7 +44,10 @@ export class PhotosService {
   }
 
   private async findPhotoOrThrow(id: number): Promise<Photo> {
-    const photo = await this.photosRepository.findOneBy({ id });
+    const photo = await this.photosRepository.findOne({
+      where: { id },
+      relations: { comments: { author: true }, author: true },
+    });
     if (!photo) throw new NotFoundException(`Photo #${id} not found`);
     return photo;
   }
@@ -72,7 +75,7 @@ export class PhotosService {
 
     const photos = await this.photosRepository.find({
       where,
-      relations: { comments: true, author: true },
+      relations: { comments: { author: true }, author: true },
       order: { createdAt: 'DESC' },
     });
     const enriched = await this.enrichPhotos(photos, user.userId);
@@ -93,7 +96,7 @@ export class PhotosService {
   async getPublicUserPhotos(username: string) {
     const photos = await this.photosRepository.find({
       where: { isPublished: true, author: { username } },
-      relations: { author: true },
+      relations: { comments: { author: true }, author: true },
       order: { createdAt: 'DESC' },
     });
     const enriched = await this.enrichPhotos(photos);
@@ -139,7 +142,7 @@ export class PhotosService {
   async getFeed(userId: number): Promise<PhotoResponseDto[]> {
     const photos = await this.photosRepository.find({
       where: { isPublished: true },
-      relations: { author: true },
+      relations: { comments: { author: true }, author: true },
       order: { createdAt: 'DESC' },
     });
     const enriched = await this.enrichPhotos(photos, userId);
@@ -149,7 +152,7 @@ export class PhotosService {
   async getPublicFeed(): Promise<PhotoResponseDto[]> {
     const photos = await this.photosRepository.find({
       where: { isPublished: true },
-      relations: { author: true },
+      relations: { comments: { author: true }, author: true },
       order: { createdAt: 'DESC' },
       take: 2,
     });
