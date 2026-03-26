@@ -18,8 +18,8 @@ export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => (
   entities: [Photo, User, Comment, Like, Bookmark],
   
   // synchronize: false,  // For prod + vercel
-  synchronize: config.get<boolean>('DB_SYNC'),
-  // synchronize: true,  
+  // synchronize: config.get<boolean>('DB_SYNC'),
+  synchronize: true,  
   autoLoadEntities: true,
 
 
