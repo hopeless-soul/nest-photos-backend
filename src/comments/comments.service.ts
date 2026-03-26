@@ -1,8 +1,10 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { plainToInstance } from 'class-transformer';
 import { Repository } from 'typeorm';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
+import { CommentResponseDto } from './dto/comment-response.dto';
 import { Comment } from './entities/comment.entity';
 import { Role } from 'src/users/enums/role.enum';
 
@@ -27,11 +29,13 @@ export class CommentsService {
     }
 
     // (excludes soft-deleted by default)
-    async findAll(photoId: number): Promise<Comment[]> {
-        return this.commentsRepository.find({
+    async findAll(photoId: number): Promise<CommentResponseDto[]> {
+        const comments = await this.commentsRepository.find({
             where: { photoId },
+            relations: ['author'],
             order: { createdAt: 'DESC' },
         });
+        return plainToInstance(CommentResponseDto, comments, { excludeExtraneousValues: true });
     }
 
     async findOne(id: number): Promise<Comment> {
