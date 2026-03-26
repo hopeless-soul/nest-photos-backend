@@ -2,7 +2,9 @@ import { ConfigService } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { Photo } from '../photos/entities/photo.entity';
 import { User } from '../users/entities/user.entity';
-import { Comment } from 'src/comments/entities/comment.entity';
+import { Comment } from '../comments/entities/comment.entity';
+import { Like } from '../likes/entities/like.entity';
+import { Bookmark } from '../bookmarks/entities/bookmark.entity';
 
 export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => ({
   type: 'postgres',
@@ -12,7 +14,7 @@ export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => (
   password: config.get<string>('DB_PASSWORD'),
   database: config.get<string>('DB_NAME'),
   // entities: [__dirname + '/../**/*.entity{.ts,.js}'],
-  entities: [Photo, User, Comment], // Specifies allowed entities explicitly for the connection
+  entities: [Photo, User, Comment, Like, Bookmark],
   
   synchronize: false,  // For prod + vercel
   // synchronize: true,  
