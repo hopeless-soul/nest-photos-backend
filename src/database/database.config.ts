@@ -8,6 +8,7 @@ import { Bookmark } from '../bookmarks/entities/bookmark.entity';
 
 export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => ({
   type: 'postgres',
+  url: config.get<string>('DATABASE_URL'),
   host: config.get<string>('DB_HOST'),
   port: config.get<number>('DB_PORT'),
   username: config.get<string>('DB_USERNAME'),
