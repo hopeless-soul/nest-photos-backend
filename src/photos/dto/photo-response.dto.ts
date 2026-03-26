@@ -1,6 +1,6 @@
 import { Expose, Type } from "class-transformer";
 import { AuthorDto } from "./author.dto";
-import { CommentResponseDto } from "src/comments/dto/comment-response.dto";
+import { CommentResponseDto } from '../../comments/dto/comment-response.dto';
 
 export class PhotoResponseDto {
     @Expose() id: number;

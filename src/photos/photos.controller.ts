@@ -4,12 +4,12 @@ import { PhotosService } from './photos.service';
 import { CreatePhotoDto } from './dto/create-photo.dto';
 import { UpdatePhotoDto } from './dto/update-photo.dto';
 import { Photo } from './entities/photo.entity';
-import { CurrentUser } from 'src/auth/decorators/user.decorator';
-import { RolesGuard } from 'src/auth/guards/roles.guard';
-import { Roles } from 'src/auth/decorators/roles.decorator';
-import { Role } from 'src/users/enums/role.enum';
+import { Roles } from '../auth/decorators/roles.decorator';
 import { PhotoResponseDto } from './dto/photo-response.dto';
 import { QueryPhotoDto } from './dto/query-photo.dto';
+import { Role } from '../users/enums/role.enum';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { CurrentUser } from '../auth/decorators/user.decorator';
 
 
 @Controller('photos')

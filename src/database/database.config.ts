@@ -8,7 +8,7 @@ import { Bookmark } from '../bookmarks/entities/bookmark.entity';
 
 export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => ({
   type: 'postgres',
-  url: config.get<string>('DATABASE_URL'),
+
   host: config.get<string>('DB_HOST'),
   port: config.get<number>('DB_PORT'),
   username: config.get<string>('DB_USERNAME'),
@@ -16,13 +16,11 @@ export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => (
   database: config.get<string>('DB_NAME'),
   // entities: [__dirname + '/../**/*.entity{.ts,.js}'],
   entities: [Photo, User, Comment, Like, Bookmark],
-  
   synchronize: false,  // For prod + vercel
+  autoLoadEntities: true,
+  
   // synchronize: config.get<boolean>('DB_SYNC'),
   // synchronize: true,  
-  // autoLoadEntities: true,
-
-
   
   // dropSchema: config.get('NODE_ENV') === 'development', // Drop schema on dev startup to clear corrupted data  
   logging: true,

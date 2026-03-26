@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn, VersionColumn } from "typeorm";
 import { Role } from "../enums/role.enum";
-import { Photo } from "src/photos/entities/photo.entity";
+import { Photo } from '../../photos/entities/photo.entity';
 
 @Entity()
 export class User {

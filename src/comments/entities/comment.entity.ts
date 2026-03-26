@@ -1,6 +1,7 @@
-import { Photo } from "src/photos/entities/photo.entity";
-import { User } from "src/users/entities/user.entity";
+
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Photo } from '../../photos/entities/photo.entity';
+import { User } from '../../users/entities/user.entity';
 
 @Entity()
 export class Comment {

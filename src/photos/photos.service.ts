@@ -9,8 +9,8 @@ import { Role } from 'src/users/enums/role.enum';
 import { QueryPhotoDto } from './dto/query-photo.dto';
 import { Between, ILike, MoreThanOrEqual, LessThanOrEqual, Not, IsNull, Repository } from 'typeorm';
 import { format } from 'date-fns';
-import { LikesService } from 'src/likes/likes.service';
-import { BookmarksService } from 'src/bookmarks/bookmarks.service';
+import { LikesService } from '../likes/likes.service';
+import { BookmarksService } from '../bookmarks/bookmarks.service';
 
 
 @Injectable()
