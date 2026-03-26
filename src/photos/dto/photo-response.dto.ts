@@ -9,6 +9,9 @@ export class PhotoResponseDto {
     @Expose() url: string;
     @Expose() isPublished: boolean;
     @Expose() createdAt: Date;
+    @Expose() likeCount: number;
+    @Expose() hasLiked: boolean;
+    @Expose() isSaved: boolean;
     @Expose() @Type(() => AuthorDto) author: AuthorDto;
     @Expose() @Type(() => CommentResponseDto) comments: CommentResponseDto[];
 }

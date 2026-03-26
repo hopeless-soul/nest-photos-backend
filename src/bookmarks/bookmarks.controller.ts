@@ -1,0 +1,38 @@
+import { Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import { CurrentUser } from 'src/auth/decorators/user.decorator';
+import { PhotoResponseDto } from 'src/photos/dto/photo-response.dto';
+import { BookmarksService } from './bookmarks.service';
+
+@Controller('users/me/bookmarks')
+// Applying the guard at class level means every route in this controller
+// requires a valid JWT. This is cleaner than repeating @UseGuards on each
+// handler when all routes share the same auth requirement.
+@UseGuards(AuthGuard('jwt'))
+export class BookmarksController {
+    constructor(private readonly bookmarksService: BookmarksService) {}
+
+    @Get('photo')
+    @HttpCode(HttpStatus.OK)
+    findSavedPhotos(@CurrentUser() user: any): Promise<PhotoResponseDto[]> {
+        return this.bookmarksService.findSavedPhotos(user.userId);
+    }
+
+    @Post('photo/:photoId')
+    @HttpCode(HttpStatus.CREATED)
+    save(
+        @Param('photoId', ParseIntPipe) photoId: number,
+        @CurrentUser() user: any,
+    ): Promise<PhotoResponseDto> {
+        return this.bookmarksService.save(photoId, user);
+    }
+
+    @Delete('photo/:photoId')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    unsave(
+        @Param('photoId', ParseIntPipe) photoId: number,
+        @CurrentUser() user: any,
+    ): Promise<void> {
+        return this.bookmarksService.unsave(photoId, user);
+    }
+}

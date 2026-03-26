@@ -1,0 +1,32 @@
+import { Photo } from 'src/photos/entities/photo.entity';
+import { User } from 'src/users/entities/user.entity';
+import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
+
+// @Unique at the class level creates a composite unique constraint across
+// both columns in the database — one like per user per photo, enforced at DB level.
+@Entity()
+@Unique(['userId', 'photoId'])
+export class Like {
+    @PrimaryGeneratedColumn()
+    id: number;
+
+    // onDelete: 'CASCADE' — if the parent User or Photo row is deleted,
+    // all associated Like rows are automatically removed by the database.
+    // Without this, deleting a user/photo would cause a foreign key violation.
+    @ManyToOne(() => User, { onDelete: 'CASCADE' })
+    user: User;
+
+    // Denormalized FK column — storing userId as a plain column alongside
+    // the relation lets us query likes by userId without loading the User entity.
+    @Column()
+    userId: number;
+
+    @ManyToOne(() => Photo, { onDelete: 'CASCADE' })
+    photo: Photo;
+
+    @Column()
+    photoId: number;
+
+    @CreateDateColumn()
+    createdAt: Date;
+}

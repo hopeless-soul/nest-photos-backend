@@ -3,6 +3,11 @@
 /node_modules
 /build
 
+# Claude Code
+.claude/
+.agents/
+skills-lock.json
+
 # Logs
 logs
 *.log

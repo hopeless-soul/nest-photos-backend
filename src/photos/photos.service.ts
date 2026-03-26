@@ -9,6 +9,8 @@ import { Role } from 'src/users/enums/role.enum';
 import { QueryPhotoDto } from './dto/query-photo.dto';
 import { Between, ILike, MoreThanOrEqual, LessThanOrEqual, Not, IsNull, Repository } from 'typeorm';
 import { format } from 'date-fns';
+import { LikesService } from 'src/likes/likes.service';
+import { BookmarksService } from 'src/bookmarks/bookmarks.service';
 
 
 @Injectable()
@@ -16,7 +18,30 @@ export class PhotosService {
   constructor(
     @InjectRepository(Photo)
     private photosRepository: Repository<Photo>,
+    private likesService: LikesService,
+    private bookmarksService: BookmarksService,
   ) { }
+
+  private async enrichPhotos(photos: Photo[], userId?: number): Promise<any[]> {
+    // NOTE: N+1 query risk — for each photo we fire 2-3 separate DB queries.
+    // For small lists this is fine. At scale, replace with a single
+    // batch query per service (e.g. SELECT photoId, COUNT(*) FROM like
+    // WHERE photoId IN (...) GROUP BY photoId).
+    //
+    // We spread the entity into a plain object first (...photo) so that
+    // plainToInstance() receives a regular JS object. If we passed the
+    // TypeORM entity class instance directly, class-transformer would apply
+    // @Exclude/@Expose rules from *both* the entity decorators and the DTO,
+    // producing unexpected results.
+    return Promise.all(
+      photos.map(async (photo) => ({
+        ...photo,
+        likeCount: await this.likesService.getLikeCount(photo.id),
+        hasLiked: userId ? await this.likesService.hasUserLiked(photo.id, userId) : false,
+        isSaved: userId ? await this.bookmarksService.hasUserSaved(photo.id, userId) : false,
+      })),
+    );
+  }
 
   private async findPhotoOrThrow(id: number): Promise<Photo> {
     const photo = await this.photosRepository.findOneBy({ id });
@@ -50,17 +75,19 @@ export class PhotosService {
       relations: { comments: true, author: true },
       order: { createdAt: 'DESC' },
     });
-    return plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true });
+    const enriched = await this.enrichPhotos(photos, user.userId);
+    return plainToInstance(PhotoResponseDto, enriched, { excludeExtraneousValues: true });
   }
 
 
-  async findOne(id: number, user: any) {
+  async findOne(id: number, user: any): Promise<PhotoResponseDto> {
     const photo = await this.findPhotoOrThrow(id);
     const isAdmin = user.roles.includes(Role.ADMIN);
     if (!isAdmin && photo.author.id !== user.userId) {
       throw new NotFoundException(`Photo #${id} not found for current user`);
     }
-    return photo;
+    const [enriched] = await this.enrichPhotos([photo], user.userId);
+    return plainToInstance(PhotoResponseDto, enriched, { excludeExtraneousValues: true });
   }
 
   async getPublicUserPhotos(username: string) {
@@ -69,7 +96,8 @@ export class PhotosService {
       relations: { author: true },
       order: { createdAt: 'DESC' },
     });
-    return plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true });
+    const enriched = await this.enrichPhotos(photos);
+    return plainToInstance(PhotoResponseDto, enriched, { excludeExtraneousValues: true });
   }
 
 
@@ -108,13 +136,14 @@ export class PhotosService {
     });
   }
 
-  async getFeed(): Promise<PhotoResponseDto[]> {
+  async getFeed(userId: number): Promise<PhotoResponseDto[]> {
     const photos = await this.photosRepository.find({
       where: { isPublished: true },
       relations: { author: true },
       order: { createdAt: 'DESC' },
     });
-    return plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true });
+    const enriched = await this.enrichPhotos(photos, userId);
+    return plainToInstance(PhotoResponseDto, enriched, { excludeExtraneousValues: true });
   }
 
   async getPublicFeed(): Promise<PhotoResponseDto[]> {
@@ -124,7 +153,8 @@ export class PhotosService {
       order: { createdAt: 'DESC' },
       take: 2,
     });
-    return plainToInstance(PhotoResponseDto, photos, { excludeExtraneousValues: true });
+    const enriched = await this.enrichPhotos(photos);
+    return plainToInstance(PhotoResponseDto, enriched, { excludeExtraneousValues: true });
   }
 
   async getDailyStats(): Promise<{ date: string; count: number }[]> {

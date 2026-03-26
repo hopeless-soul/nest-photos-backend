@@ -52,8 +52,8 @@ export class PhotosController {
   @Get('feed')
   @UseGuards(AuthGuard('jwt'))
   @HttpCode(HttpStatus.OK)
-  getFeed(): Promise<PhotoResponseDto[]> {
-    return this.photosService.getFeed();
+  getFeed(@CurrentUser() user: any): Promise<PhotoResponseDto[]> {
+    return this.photosService.getFeed(user.userId);
   }
 
   @Get('public/user/:username')

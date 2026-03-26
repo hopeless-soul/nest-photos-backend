@@ -7,6 +7,8 @@ import { PhotosModule } from './photos/photos.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { CommentsModule } from './comments/comments.module';
+import { LikesModule } from './likes/likes.module';
+import { BookmarksModule } from './bookmarks/bookmarks.module';
 
 @Module({
   imports: [
@@ -19,6 +21,8 @@ import { CommentsModule } from './comments/comments.module';
     AuthModule,
     UsersModule,
     CommentsModule,
+    LikesModule,
+    BookmarksModule,
   ],
   controllers: [AppController],
   providers: [AppService],
