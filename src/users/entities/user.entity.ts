@@ -23,10 +23,10 @@ export class User {
     isActive: boolean;
 
     @Column({ length: 500, nullable: true, default: null })
-    avatarUrl: string | null;
+    avatarUrl: string;
 
     @Column({ type: 'text', nullable: true, default: null })
-    bio: string | null;
+    bio: string;
 
     @OneToMany(() => Photo, photo => photo.author)
     photos: Photo[];

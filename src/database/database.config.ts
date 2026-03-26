@@ -17,8 +17,8 @@ export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => (
   // entities: [__dirname + '/../**/*.entity{.ts,.js}'],
   entities: [Photo, User, Comment, Like, Bookmark],
   // synchronize: config.get<boolean>('DB_SYNC') || false, // For prod + vercel (env variable)
-  // synchronize: false,  // For prod + vercel
-  synchronize: true,  
+  synchronize: false,  // For prod + vercel
+  // synchronize: true,  
   autoLoadEntities: true,
   
   
