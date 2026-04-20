@@ -3,7 +3,7 @@ import { AuthorDto } from "./author.dto";
 import { CommentResponseDto } from '../../comments/dto/comment-response.dto';
 
 export class PhotoResponseDto {
-    @Expose() id: number;
+    @Expose() id: string;
     @Expose() title: string;
     @Expose() description: string;
     @Expose() url: string;

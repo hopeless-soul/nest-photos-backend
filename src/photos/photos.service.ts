@@ -23,7 +23,7 @@ export class PhotosService {
     private bookmarksService: BookmarksService,
   ) { }
 
-  private async enrichPhotos(photos: Photo[], userId?: number): Promise<any[]> {
+  private async enrichPhotos(photos: Photo[], userId?: string): Promise<any[]> {
     // NOTE: N+1 query risk — for each photo we fire 2-3 separate DB queries.
     // For small lists this is fine. At scale, replace with a single
     // batch query per service (e.g. SELECT photoId, COUNT(*) FROM like
@@ -44,7 +44,7 @@ export class PhotosService {
     );
   }
 
-  private async findPhotoOrThrow(id: number): Promise<Photo> {
+  private async findPhotoOrThrow(id: string): Promise<Photo> {
     const photo = await this.photosRepository.findOne({
       where: { id },
       relations: { comments: { author: true }, author: true },
@@ -84,7 +84,7 @@ export class PhotosService {
   }
 
 
-  async findOne(id: number, user: JwtPayload): Promise<PhotoResponseDto> {
+  async findOne(id: string, user: JwtPayload): Promise<PhotoResponseDto> {
     const photo = await this.findPhotoOrThrow(id);
     const isAdmin = user.roles.includes(Role.ADMIN);
     if (!isAdmin && photo.author.id !== user.userId) {
@@ -105,7 +105,7 @@ export class PhotosService {
   }
 
 
-  async update(id: number, updatePhotoDto: UpdatePhotoDto, user: JwtPayload) {
+  async update(id: string, updatePhotoDto: UpdatePhotoDto, user: JwtPayload) {
     const photo = await this.findPhotoOrThrow(id);
     const isAdmin = user.roles.includes(Role.ADMIN);
     if (!isAdmin && photo.author.id !== user.userId) {
@@ -116,19 +116,19 @@ export class PhotosService {
   }
 
   // soft delete 
-  async remove(id: number): Promise<void> {
+  async remove(id: string): Promise<void> {
     const photo = await this.findPhotoOrThrow(id);
     await this.photosRepository.softRemove(photo);
   }
 
   // restore soft-deleted photo
-  async restore(id: number): Promise<Photo> {
+  async restore(id: string): Promise<Photo> {
     await this.photosRepository.restore(id);
     return await this.findPhotoOrThrow(id);
   }
 
   // hard delete — only if you explicitly need it
-  async hardRemove(id: number): Promise<void> {
+  async hardRemove(id: string): Promise<void> {
     const photo = await this.findPhotoOrThrow(id);
     await this.photosRepository.remove(photo);
   }
@@ -140,7 +140,7 @@ export class PhotosService {
     });
   }
 
-  async getFeed(userId: number): Promise<PhotoResponseDto[]> {
+  async getFeed(userId: string): Promise<PhotoResponseDto[]> {
     const photos = await this.photosRepository.find({
       where: { isPublished: true },
       relations: { comments: { author: true }, author: true },

@@ -14,14 +14,14 @@ export class Comment {
     @ManyToOne(() => Photo, (photo) => photo.comments, { onDelete: 'CASCADE' })
     photo: Photo;
 
-    @Column()
-    photoId: number;
+    @Column({ type: 'uuid' })
+    photoId: string;
 
     @ManyToOne(() => User, { eager: false })
     author: User;
 
-    @Column()
-    authorId: number;
+    @Column({ type: 'uuid' })
+    authorId: string;
 
     @CreateDateColumn() createdAt: Date;
     @UpdateDateColumn() updatedAt: Date;

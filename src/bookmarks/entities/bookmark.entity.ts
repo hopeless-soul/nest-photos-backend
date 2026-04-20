@@ -12,14 +12,14 @@ export class Bookmark {
     @ManyToOne(() => User, { onDelete: 'CASCADE' })
     user: User;
 
-    @Column()
-    userId: number;
+    @Column({ type: 'uuid' })
+    userId: string;
 
     @ManyToOne(() => Photo, { onDelete: 'CASCADE' })
     photo: Photo;
 
-    @Column()
-    photoId: number;
+    @Column({ type: 'uuid' })
+    photoId: string;
 
     @CreateDateColumn()
     createdAt: Date;

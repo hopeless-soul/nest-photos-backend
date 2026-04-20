@@ -18,7 +18,7 @@ export class BookmarksService {
         private likesService: LikesService,
     ) {}
 
-    async save(photoId: number, user: JwtPayload): Promise<PhotoResponseDto> {
+    async save(photoId: string, user: JwtPayload): Promise<PhotoResponseDto> {
         const photo = await this.photosRepository.findOne({
             where: { id: photoId },
             relations: { author: true, comments: { author: true } },
@@ -40,13 +40,13 @@ export class BookmarksService {
         return plainToInstance(PhotoResponseDto, enriched, { excludeExtraneousValues: true });
     }
 
-    async unsave(photoId: number, user: JwtPayload): Promise<void> {
+    async unsave(photoId: string, user: JwtPayload): Promise<void> {
         const bookmark = await this.bookmarksRepository.findOne({ where: { photoId, userId: user.userId } });
         if (!bookmark) throw new NotFoundException('You have not saved this photo');
         await this.bookmarksRepository.remove(bookmark);
     }
 
-    async findSavedPhotos(userId: number): Promise<PhotoResponseDto[]> {
+    async findSavedPhotos(userId: string): Promise<PhotoResponseDto[]> {
         // We use QueryBuilder instead of find() here for two reasons:
         //
         // 1. Filtering soft-deleted photos: TypeORM's soft-delete filter
@@ -87,7 +87,7 @@ export class BookmarksService {
         return plainToInstance(PhotoResponseDto, enriched, { excludeExtraneousValues: true });
     }
 
-    async hasUserSaved(photoId: number, userId: number): Promise<boolean> {
+    async hasUserSaved(photoId: string, userId: string): Promise<boolean> {
         const bookmark = await this.bookmarksRepository.findOne({ where: { photoId, userId } });
         return !!bookmark;
     }

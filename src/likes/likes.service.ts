@@ -11,7 +11,7 @@ export class LikesService {
         private likesRepository: Repository<Like>,
     ) {}
 
-    async like(photoId: number, user: JwtPayload): Promise<{ likeCount: number }> {
+    async like(photoId: string, user: JwtPayload): Promise<{ likeCount: number }> {
         // Check first to give a descriptive ConflictException (409).
         // Alternatively, we could let the DB @Unique constraint throw and catch
         // the QueryFailedError — but that leaks DB internals and is harder to read.
@@ -26,7 +26,7 @@ export class LikesService {
         return { likeCount };
     }
 
-    async unlike(photoId: number, user: JwtPayload): Promise<{ likeCount: number }> {
+    async unlike(photoId: string, user: JwtPayload): Promise<{ likeCount: number }> {
         const like = await this.likesRepository.findOne({ where: { photoId, userId: user.userId } });
         if (!like) throw new NotFoundException('You have not liked this photo');
 
@@ -39,11 +39,11 @@ export class LikesService {
         return { likeCount };
     }
 
-    async getLikeCount(photoId: number): Promise<number> {
+    async getLikeCount(photoId: string): Promise<number> {
         return this.likesRepository.count({ where: { photoId } });
     }
 
-    async hasUserLiked(photoId: number, userId: number): Promise<boolean> {
+    async hasUserLiked(photoId: string, userId: string): Promise<boolean> {
         const like = await this.likesRepository.findOne({ where: { photoId, userId } });
         // Double negation !! coerces null → false, entity → true
         return !!like;

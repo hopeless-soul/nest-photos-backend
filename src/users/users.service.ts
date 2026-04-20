@@ -17,7 +17,7 @@ export class UsersService {
     private usersRepository: Repository<User>,
   ) { }
 
-  private async findUserOrThrow(id: number): Promise<User> {
+  private async findUserOrThrow(id: string): Promise<User> {
     const user = await this.usersRepository.findOneBy({ id });
     if (!user) throw new NotFoundException(`User #${id} not found`);
     return user;
@@ -59,7 +59,7 @@ export class UsersService {
     return this.usersRepository.find({ where, order: { createdAt: 'DESC' } });
   }
 
-  findOne(id: number): Promise<User> {
+  findOne(id: string): Promise<User> {
     return this.findUserOrThrow(id);
   }
 
@@ -88,7 +88,7 @@ export class UsersService {
   }
 
 
-  async update(id: number, updateUserDto: UpdateUserDto) {
+  async update(id: string, updateUserDto: UpdateUserDto) {
     const user = await this.findUserOrThrow(id);
 
     if (updateUserDto.password) {
@@ -100,12 +100,12 @@ export class UsersService {
     return result;
   }
 
-  async remove(id: number) {
+  async remove(id: string) {
     const user = await this.findUserOrThrow(id);
     return this.usersRepository.softRemove(user);
   }
 
-  async restore(id: number): Promise<User> {
+  async restore(id: string): Promise<User> {
     const user = await this.usersRepository.findOne({
       withDeleted: true,
       where: { id }

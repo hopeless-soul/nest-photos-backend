@@ -10,6 +10,7 @@ import {
     HttpCode,
     UseGuards,
     ParseIntPipe,
+    ParseUUIDPipe,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 
@@ -42,7 +43,7 @@ export class CommentsController {
     @Get('photo/:photoId')
     @HttpCode(HttpStatus.OK)
     findAllByPhoto(
-        @Param('photoId', ParseIntPipe) photoId: number,
+        @Param('photoId', ParseUUIDPipe) photoId: string,
     ): Promise<CommentResponseDto[]> {
         return this.commentsService.findAll(photoId);
     }

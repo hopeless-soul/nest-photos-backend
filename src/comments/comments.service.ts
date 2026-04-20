@@ -30,7 +30,7 @@ export class CommentsService {
     }
 
     // (excludes soft-deleted by default)
-    async findAll(photoId: number): Promise<CommentResponseDto[]> {
+    async findAll(photoId: string): Promise<CommentResponseDto[]> {
         const comments = await this.commentsRepository.find({
             where: { photoId },
             relations: ['author'],

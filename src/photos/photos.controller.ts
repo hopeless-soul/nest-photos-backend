@@ -76,13 +76,13 @@ export class PhotosController {
   @Get(':id')
   @UseGuards(AuthGuard('jwt'))
   findOne(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
-    return this.photosService.findOne(+id, user);
+    return this.photosService.findOne(id, user);
   }
 
   @Patch(':id')
   @UseGuards(AuthGuard('jwt'))
   update(@Param('id') id: string, @Body() updatePhotoDto: UpdatePhotoDto, @CurrentUser() user: JwtPayload) {
-    return this.photosService.update(+id, updatePhotoDto, user);
+    return this.photosService.update(id, updatePhotoDto, user);
   }
 
   @Delete(':id')
@@ -90,6 +90,6 @@ export class PhotosController {
   @Roles(Role.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id') id: string) {
-    return this.photosService.remove(+id);
+    return this.photosService.remove(id);
   }
 }

@@ -19,14 +19,14 @@ export class Like {
 
     // Denormalized FK column — storing userId as a plain column alongside
     // the relation lets us query likes by userId without loading the User entity.
-    @Column()
-    userId: number;
+    @Column({ type: 'uuid' })
+    userId: string;
 
     @ManyToOne(() => Photo, { onDelete: 'CASCADE' })
     photo: Photo;
 
-    @Column()
-    photoId: number;
+    @Column({ type: 'uuid' })
+    photoId: string;
 
     @CreateDateColumn()
     createdAt: Date;

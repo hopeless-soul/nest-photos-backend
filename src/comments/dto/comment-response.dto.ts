@@ -4,7 +4,7 @@ import { Exclude, Expose, Transform } from "class-transformer";
 export class CommentResponseDto {
     @Expose() id: number;
     @Expose() body: string;
-    @Expose() authorId: number;
+    @Expose() authorId: string;
     @Expose() createdAt: Date;
 
     @Expose()
@@ -12,7 +12,7 @@ export class CommentResponseDto {
         ? { id: obj.author.id, username: obj.author.username, email: obj.author.email, avatarUrl: obj.author.avatarUrl ?? null }
         : null
     )
-    author: { id: number; username: string; email: string; avatarUrl: string | null } | null;
+    author: { id: string; username: string; email: string; avatarUrl: string | null } | null;
 
     constructor(partial: Partial<CommentResponseDto>) {
         Object.assign(this, partial);

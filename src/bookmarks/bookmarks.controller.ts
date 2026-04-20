@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { BookmarksService } from './bookmarks.service';
 import { CurrentUser } from '../auth/decorators/user.decorator';
@@ -22,7 +22,7 @@ export class BookmarksController {
     @Post('photo/:photoId')
     @HttpCode(HttpStatus.CREATED)
     save(
-        @Param('photoId', ParseIntPipe) photoId: number,
+        @Param('photoId', ParseUUIDPipe) photoId: string,
         @CurrentUser() user: JwtPayload,
     ): Promise<PhotoResponseDto> {
         return this.bookmarksService.save(photoId, user);
@@ -31,7 +31,7 @@ export class BookmarksController {
     @Delete('photo/:photoId')
     @HttpCode(HttpStatus.NO_CONTENT)
     unsave(
-        @Param('photoId', ParseIntPipe) photoId: number,
+        @Param('photoId', ParseUUIDPipe) photoId: string,
         @CurrentUser() user: JwtPayload,
     ): Promise<void> {
         return this.bookmarksService.unsave(photoId, user);

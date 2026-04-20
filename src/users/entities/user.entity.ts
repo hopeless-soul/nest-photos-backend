@@ -4,8 +4,8 @@ import { Photo } from '../../photos/entities/photo.entity';
 
 @Entity()
 export class User {
-    @PrimaryGeneratedColumn()
-    id: number;
+    @PrimaryGeneratedColumn('uuid')
+    id: string;
 
     @Column({ length: 100, unique: true })
     email: string;

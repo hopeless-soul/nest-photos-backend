@@ -1,21 +1,19 @@
-import { IsBoolean, IsDateString, IsInt, IsOptional, IsString } from 'class-validator';
-import { Transform, Type } from 'class-transformer';
+import { IsBoolean, IsDateString, IsOptional, IsString, IsUUID } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class QueryPhotoDto {
-    @IsOptional() 
-    @IsBoolean() 
+    @IsOptional()
+    @IsBoolean()
     @Transform(({ value }) => value === 'true')
     published?: boolean;
 
-    @IsOptional() 
-    @IsInt() 
-    @Type(() => Number)
-    authorId?: number;
+    @IsOptional()
+    @IsUUID()
+    authorId?: string;
 
-    @IsOptional() 
-    @IsInt() 
-    @Type(() => Number)
-    id?: number;
+    @IsOptional()
+    @IsUUID()
+    id?: string;
 
     @IsOptional() 
     @IsString()

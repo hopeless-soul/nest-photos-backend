@@ -28,8 +28,8 @@ async function seed() {
 
     // ── Clear ──
     console.log('🧹 Clearing existing data...');
-    await dataSource.query('TRUNCATE TABLE "photo" RESTART IDENTITY CASCADE');
-    await dataSource.query('TRUNCATE TABLE "user" RESTART IDENTITY CASCADE');
+    await dataSource.query('TRUNCATE TABLE "photo" CASCADE');
+    await dataSource.query('TRUNCATE TABLE "user" CASCADE');
     console.log('   ✓ Tables cleared');
 
     // ── Seed users ──

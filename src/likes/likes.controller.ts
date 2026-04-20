@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, UseGuards } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { LikesService } from './likes.service';
 import { CurrentUser } from '../auth/decorators/user.decorator';
@@ -12,7 +12,7 @@ export class LikesController {
     @UseGuards(AuthGuard('jwt'))
     @HttpCode(HttpStatus.CREATED)
     like(
-        @Param('photoId', ParseIntPipe) photoId: number,
+        @Param('photoId', ParseUUIDPipe) photoId: string,
         @CurrentUser() user: JwtPayload,
     ): Promise<{ likeCount: number }> {
         return this.likesService.like(photoId, user);
@@ -22,7 +22,7 @@ export class LikesController {
     @UseGuards(AuthGuard('jwt'))
     @HttpCode(HttpStatus.OK)
     unlike(
-        @Param('photoId', ParseIntPipe) photoId: number,
+        @Param('photoId', ParseUUIDPipe) photoId: string,
         @CurrentUser() user: JwtPayload,
     ): Promise<{ likeCount: number }> {
         return this.likesService.unlike(photoId, user);
@@ -31,7 +31,7 @@ export class LikesController {
     @Get('photo/:photoId')
     @HttpCode(HttpStatus.OK)
     async getLikeCount(
-        @Param('photoId', ParseIntPipe) photoId: number,
+        @Param('photoId', ParseUUIDPipe) photoId: string,
     ): Promise<{ likeCount: number }> {
         const likeCount = await this.likesService.getLikeCount(photoId);
         return { likeCount };

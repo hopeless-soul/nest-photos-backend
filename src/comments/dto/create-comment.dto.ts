@@ -1,8 +1,8 @@
-import { IsNumber, IsString, MaxLength, MinLength } from "class-validator";
+import { IsString, IsUUID, MaxLength, MinLength } from "class-validator";
 
 export class CreateCommentDto {
-    @IsNumber()
-    photoId: number;
+    @IsUUID()
+    photoId: string;
 
     @IsString()
     @MinLength(1)
