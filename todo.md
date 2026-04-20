@@ -33,7 +33,7 @@ hard delete is missing Roles decorator @comments {cm:2026-04-20}
 
 login is not checking isActive @auth {cm:2026-04-20}
 
-JWT secret uses `config.get()` instead of `config.getOrThrow()`
+JWT secret uses `config.get()` instead of `config.getOrThrow()` {cm:2026-04-20}
 # jst.strategy.ts:10
 
 `CreatePhotoDto.description` has no `@MaxLength`
