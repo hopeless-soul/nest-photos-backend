@@ -73,7 +73,7 @@ export class UsersService {
   // used by auth — needs password, so we explicitly select it back
   async findOneByEmail(email: string): Promise<User> {
     const user = await this.usersRepository.findOne({
-      where: { email },
+      where: { email, isActive: true },
       select: ['id', 'email', 'username', 'password', 'roles', 'isActive']
     })
     if (!user) throw new NotFoundException(`User with email ${email} not found`);

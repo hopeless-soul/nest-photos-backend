@@ -31,7 +31,7 @@ JwtPayload @global @jwtStategy {cm:2026-04-20}
 
 hard delete is missing Roles decorator @comments {cm:2026-04-20}
 
-login is not checking isActive @auth
+login is not checking isActive @auth {cm:2026-04-20}
 
 JWT secret uses `config.get()` instead of `config.getOrThrow()`
 # jst.strategy.ts:10
