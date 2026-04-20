@@ -46,7 +46,7 @@ enrich issue (N+1) @photos
 
 (E) `Photo.comments` is eagerly loaded at the entity level
 
-(F) Caching
+(F) Caching {cm:2026-04-20}
 
 `DB_SYNC=false` silently enables synchronize {cm:2026-04-20}
 

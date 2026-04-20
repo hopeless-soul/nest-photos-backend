@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, HttpCode, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, HttpStatus, HttpCode, UseGuards, Query, UseInterceptors } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { PhotosService } from './photos.service';
 import { CreatePhotoDto } from './dto/create-photo.dto';
@@ -12,6 +12,7 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { CurrentUser } from '../auth/decorators/user.decorator';
 import { PhotoStatsService } from './photo-stats.service';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
+import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
 
 
 @Controller('photos')
@@ -23,6 +24,8 @@ export class PhotosController {
 
   @Get('public')
   @HttpCode(HttpStatus.OK)
+  @UseInterceptors(CacheInterceptor)
+  @CacheTTL(60000) // Cache for 60 seconds
   getPublicFeed(): Promise<PhotoResponseDto[]> {
     return this.photosService.getPublicFeed();
   }
