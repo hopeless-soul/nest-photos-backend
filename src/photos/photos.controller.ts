@@ -10,11 +10,15 @@ import { QueryPhotoDto } from './dto/query-photo.dto';
 import { Role } from '../users/enums/role.enum';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { CurrentUser } from '../auth/decorators/user.decorator';
+import { PhotoStatsService } from './photo-stats.service';
 
 
 @Controller('photos')
 export class PhotosController {
-  constructor(private readonly photosService: PhotosService) { }
+  constructor(
+    private readonly photosService: PhotosService,
+    private readonly photoStatsService: PhotoStatsService
+  ) { }
 
   @Get('public')
   @HttpCode(HttpStatus.OK)
@@ -27,7 +31,7 @@ export class PhotosController {
   @Roles(Role.ADMIN)
   @HttpCode(HttpStatus.OK)
   getDailyStats(): Promise<{ date: string; count: number }[]> {
-    return this.photosService.getDailyStats();
+    return this.photoStatsService.getDailyStats();
   }
 
   @Post()

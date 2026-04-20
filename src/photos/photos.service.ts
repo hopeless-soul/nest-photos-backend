@@ -159,28 +159,4 @@ export class PhotosService {
     const enriched = await this.enrichPhotos(photos);
     return plainToInstance(PhotoResponseDto, enriched, { excludeExtraneousValues: true });
   }
-
-  async getDailyStats(): Promise<{ date: string; count: number }[]> {
-    const days = 10;
-    const result: { date: string; count: number }[] = [];
-
-    for (let i = days - 1; i >= 0; i--) {
-      const date = new Date();
-      date.setDate(date.getDate() - i);
-      date.setHours(0, 0, 0, 0);
-
-      const next = new Date(date);
-      next.setDate(next.getDate() + 1);
-
-      const count = await this.photosRepository.count({
-        where: { createdAt: Between(date, next) },
-      });
-
-      result.push({ date: format(date, 'MMM d'), count });
-    }
-
-    return result;
-  }
-
-
 }
