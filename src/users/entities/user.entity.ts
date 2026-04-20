@@ -1,7 +1,9 @@
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn, VersionColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn, VersionColumn } from "typeorm";
 import { Role } from "../enums/role.enum";
 import { Photo } from '../../photos/entities/photo.entity';
 
+@Index(['email'], { unique: true })
+@Index(['username'], { unique: true })
 @Entity()
 export class User {
     @PrimaryGeneratedColumn('uuid')

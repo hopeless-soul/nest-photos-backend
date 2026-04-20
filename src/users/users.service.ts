@@ -6,7 +6,7 @@ import { User } from './entities/user.entity';
 import * as bcrypt from 'bcrypt';
 import { Role } from './enums/role.enum';
 import { QueryUserDto } from './dto/query-user.dto';
-import { Between, ILike, MoreThanOrEqual, LessThanOrEqual, Not, IsNull, Repository, ArrayContains } from 'typeorm';
+import { Between, ILike, MoreThanOrEqual, LessThanOrEqual, Not, IsNull, Repository, ArrayContains, DataSource } from 'typeorm';
 import { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
 
 
@@ -14,7 +14,8 @@ import { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
 export class UsersService {
   constructor(
     @InjectRepository(User)
-    private usersRepository: Repository<User>,
+    private readonly usersRepository: Repository<User>,
+    private readonly dataSource: DataSource,
   ) { }
 
   private async findUserOrThrow(id: string): Promise<User> {
@@ -24,26 +25,47 @@ export class UsersService {
   }
 
   async create(createUserDto: CreateUserDto, currentUser: JwtPayload) {
-    const exists = await this.usersRepository.findOneBy([
-      { email: createUserDto.email },
-      { username: createUserDto.username },
-    ])
-    if (exists) {
-      throw new ConflictException('Email or username already exists');
-    }
+    return this.dataSource.transaction(async (manager) => {
+      const userRepo = manager.getRepository(User);
 
-    // only admins can assign roles — everyone else gets USER by default
-    const roles = currentUser?.roles?.includes(Role.ADMIN)
-      ? (createUserDto.roles ?? [Role.USER])
-      : [Role.USER];
+      const exists = await userRepo.findOne({
+        where: [
+          { email: createUserDto.email },
+          { username: createUserDto.username },
+        ],
+      });
 
-    const user = this.usersRepository.create({
-      ...createUserDto,
-      roles,
-      password: await bcrypt.hash(createUserDto.password, 10),
+      if (exists) {
+        throw new ConflictException('Email or username already exists');
+      }
+
+      const roles = currentUser?.roles?.includes(Role.ADMIN)
+        ? (createUserDto.roles ?? [Role.USER])
+        : [Role.USER];
+
+      const user = userRepo.create({
+        ...createUserDto,
+        roles,
+        password: await bcrypt.hash(createUserDto.password, 10),
+      });
+
+      try {
+        const saved = await userRepo.save(user);
+        const { password, ...result } = saved;
+        return result;
+      } catch (err: unknown) {
+        // handle race condition from unique constraint violation (e.g. two admins creating users with same email simultaneously)
+        if (
+          err &&
+          typeof err === 'object' &&
+          'code' in err &&
+          (err as { code?: string }).code === '23505' // Postgres unique violation
+        ) {
+          throw new ConflictException('Email or username already exists');
+        }
+        throw err;
+      }
     });
-    const { password, ...result } = await this.usersRepository.save(user);
-    return result;
   }
 
   findAll(query: QueryUserDto) {

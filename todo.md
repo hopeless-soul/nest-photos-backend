@@ -50,6 +50,6 @@ enrich issue (N+1) @photos
 
 `DB_SYNC=false` silently enables synchronize {cm:2026-04-20}
 
-`UsersService.create()` — check-then-insert race condition @users
+`UsersService.create()` — check-then-insert race condition @users {cm:2026-04-20}
 
 plainToInstance(ResponseDto, ...) is applied correctly in some methods but raw entities leak through in others. The codebase has two patterns in use simultaneously:
