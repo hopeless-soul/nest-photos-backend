@@ -86,6 +86,7 @@ export class CommentsController {
 
     @Delete(':id/hard')
     @UseGuards(AuthGuard('jwt'), RolesGuard)
+    @Roles(Role.ADMIN)
     @HttpCode(HttpStatus.NO_CONTENT)
     hardDelete(@Param('id', ParseIntPipe) id: number): Promise<void> {
         return this.commentsService.hardDelete(id);

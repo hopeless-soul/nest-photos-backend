@@ -29,7 +29,7 @@ JwtPayload @global @jwtStategy {cm:2026-04-20}
 #   },
 # );
 
-hard delete is missing Roles decorator @comments
+hard delete is missing Roles decorator @comments {cm:2026-04-20}
 
 login is not checking isActive @auth
 
