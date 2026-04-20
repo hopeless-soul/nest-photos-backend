@@ -19,7 +19,7 @@ export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => (
   // migrations:  [__dirname + '/../migrations/*{.ts,.js}'],
   entities: [Photo, User, Comment, Like, Bookmark],
   autoLoadEntities: true,
-  synchronize: config.get<boolean>('DB_SYNC') || false, // For prod + vercel (env variable)
+  synchronize: config.get('DB_SYNC') === 'true', // For prod + vercel (env variable)
   // dropSchema: config.get('NODE_ENV') === 'development', // Drop schema on dev startup to clear corrupted data  
 
   logging: config.get('NODE_ENV') === 'development',
