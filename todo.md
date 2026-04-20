@@ -4,7 +4,7 @@ split `getDailyStats()` @photos {cm:2026-04-20}
 # Register `PhotoStatsService` as an additional provider in `PhotosModule`. 
 # The enrichment logic in `enrichPhotos` is also a candidate for a dedicated `PhotoEnrichmentService`, making it independently testable without mocking the full `PhotosService`.
 
-JwtPayload @global @jwtStategy
+JwtPayload @global @jwtStategy {cm:2026-04-20}
 # // photos.service.ts
 # async findAll(user: any, query: QueryPhotoDto) { ... }
 # async findOne(id: number, user: any) { ... }

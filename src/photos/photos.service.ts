@@ -11,6 +11,7 @@ import { format } from 'date-fns';
 import { LikesService } from '../likes/likes.service';
 import { BookmarksService } from '../bookmarks/bookmarks.service';
 import { Role } from '../users/enums/role.enum';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 
 @Injectable()
@@ -60,7 +61,7 @@ export class PhotosService {
     return this.photosRepository.save(photo);
   }
 
-  async findAll(user: any, query: QueryPhotoDto = {}) {
+  async findAll(user: JwtPayload, query: QueryPhotoDto = {}) {
     const isAdmin = user.roles.includes(Role.ADMIN);
     const where: any = isAdmin ? {} : { author: { id: user.userId } };
 
@@ -83,7 +84,7 @@ export class PhotosService {
   }
 
 
-  async findOne(id: number, user: any): Promise<PhotoResponseDto> {
+  async findOne(id: number, user: JwtPayload): Promise<PhotoResponseDto> {
     const photo = await this.findPhotoOrThrow(id);
     const isAdmin = user.roles.includes(Role.ADMIN);
     if (!isAdmin && photo.author.id !== user.userId) {
@@ -104,7 +105,7 @@ export class PhotosService {
   }
 
 
-  async update(id: number, updatePhotoDto: UpdatePhotoDto, user: any) {
+  async update(id: number, updatePhotoDto: UpdatePhotoDto, user: JwtPayload) {
     const photo = await this.findPhotoOrThrow(id);
     const isAdmin = user.roles.includes(Role.ADMIN);
     if (!isAdmin && photo.author.id !== user.userId) {

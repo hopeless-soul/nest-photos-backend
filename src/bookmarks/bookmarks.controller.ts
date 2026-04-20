@@ -3,6 +3,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { BookmarksService } from './bookmarks.service';
 import { CurrentUser } from '../auth/decorators/user.decorator';
 import { PhotoResponseDto } from '../photos/dto/photo-response.dto';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 @Controller('users/me/bookmarks')
 // Applying the guard at class level means every route in this controller
@@ -10,11 +11,11 @@ import { PhotoResponseDto } from '../photos/dto/photo-response.dto';
 // handler when all routes share the same auth requirement.
 @UseGuards(AuthGuard('jwt'))
 export class BookmarksController {
-    constructor(private readonly bookmarksService: BookmarksService) {}
+    constructor(private readonly bookmarksService: BookmarksService) { }
 
     @Get('photo')
     @HttpCode(HttpStatus.OK)
-    findSavedPhotos(@CurrentUser() user: any): Promise<PhotoResponseDto[]> {
+    findSavedPhotos(@CurrentUser() user: JwtPayload): Promise<PhotoResponseDto[]> {
         return this.bookmarksService.findSavedPhotos(user.userId);
     }
 
@@ -22,7 +23,7 @@ export class BookmarksController {
     @HttpCode(HttpStatus.CREATED)
     save(
         @Param('photoId', ParseIntPipe) photoId: number,
-        @CurrentUser() user: any,
+        @CurrentUser() user: JwtPayload,
     ): Promise<PhotoResponseDto> {
         return this.bookmarksService.save(photoId, user);
     }
@@ -31,7 +32,7 @@ export class BookmarksController {
     @HttpCode(HttpStatus.NO_CONTENT)
     unsave(
         @Param('photoId', ParseIntPipe) photoId: number,
-        @CurrentUser() user: any,
+        @CurrentUser() user: JwtPayload,
     ): Promise<void> {
         return this.bookmarksService.unsave(photoId, user);
     }

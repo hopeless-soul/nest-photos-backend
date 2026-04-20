@@ -23,6 +23,7 @@ import { CurrentUser } from '../auth/decorators/user.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Role } from '../users/enums/role.enum';
 import { Roles } from '../auth/decorators/roles.decorator';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 @Controller('comments')
 export class CommentsController {
@@ -33,7 +34,7 @@ export class CommentsController {
     @HttpCode(HttpStatus.CREATED)
     create(
         @Body() createCommentDto: CreateCommentDto,
-        @CurrentUser() user: any,
+        @CurrentUser() user: JwtPayload,
     ): Promise<Comment> {
         return this.commentsService.create(createCommentDto, user);
     }
@@ -59,7 +60,7 @@ export class CommentsController {
     update(
         @Param('id', ParseIntPipe) id: number,
         @Body() updateCommentDto: UpdateCommentDto,
-        @CurrentUser() user: any,
+        @CurrentUser() user: JwtPayload,
     ): Promise<Comment> {
         return this.commentsService.update(id, updateCommentDto, user);
     }
@@ -69,7 +70,7 @@ export class CommentsController {
     @HttpCode(HttpStatus.NO_CONTENT)
     softDelete(
         @Param('id', ParseIntPipe) id: number,
-        @CurrentUser() user: any,
+        @CurrentUser() user: JwtPayload,
     ): Promise<void> {
         // Note: Similar to update, verify ownership or ADMIN role before deleting.
         return this.commentsService.softDelete(id, user);

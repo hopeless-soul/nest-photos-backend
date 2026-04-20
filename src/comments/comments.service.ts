@@ -7,6 +7,7 @@ import { UpdateCommentDto } from './dto/update-comment.dto';
 import { CommentResponseDto } from './dto/comment-response.dto';
 import { Comment } from './entities/comment.entity';
 import { Role } from '../users/enums/role.enum';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 @Injectable()
 export class CommentsService {
@@ -15,7 +16,7 @@ export class CommentsService {
         private commentsRepository: Repository<Comment>
     ) { }
 
-    async create(dto: CreateCommentDto, user: any): Promise<Comment> {
+    async create(dto: CreateCommentDto, user: JwtPayload): Promise<Comment> {
         const comment = this.commentsRepository.create({
             ...dto,
             authorId: user.userId,
@@ -44,7 +45,7 @@ export class CommentsService {
         return comment;
     }
 
-    async update(id: number, dto: UpdateCommentDto, user: any): Promise<Comment> {
+    async update(id: number, dto: UpdateCommentDto, user: JwtPayload): Promise<Comment> {
         const comment = await this.findOne(id);
 
         if (comment.authorId !== user.userId) {
@@ -55,7 +56,7 @@ export class CommentsService {
         return this.commentsRepository.save(comment);
     }
 
-    async softDelete(id: number, user: any): Promise<void> {
+    async softDelete(id: number, user: JwtPayload): Promise<void> {
         const comment = await this.findOne(id);
 
         // Allow deletion if owner OR admin

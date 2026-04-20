@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Like } from './entities/like.entity';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 @Injectable()
 export class LikesService {
@@ -10,7 +11,7 @@ export class LikesService {
         private likesRepository: Repository<Like>,
     ) {}
 
-    async like(photoId: number, user: any): Promise<{ likeCount: number }> {
+    async like(photoId: number, user: JwtPayload): Promise<{ likeCount: number }> {
         // Check first to give a descriptive ConflictException (409).
         // Alternatively, we could let the DB @Unique constraint throw and catch
         // the QueryFailedError — but that leaks DB internals and is harder to read.
@@ -25,7 +26,7 @@ export class LikesService {
         return { likeCount };
     }
 
-    async unlike(photoId: number, user: any): Promise<{ likeCount: number }> {
+    async unlike(photoId: number, user: JwtPayload): Promise<{ likeCount: number }> {
         const like = await this.likesRepository.findOne({ where: { photoId, userId: user.userId } });
         if (!like) throw new NotFoundException('You have not liked this photo');
 

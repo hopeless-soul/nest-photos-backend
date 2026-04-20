@@ -7,6 +7,7 @@ import * as bcrypt from 'bcrypt';
 import { Role } from './enums/role.enum';
 import { QueryUserDto } from './dto/query-user.dto';
 import { Between, ILike, MoreThanOrEqual, LessThanOrEqual, Not, IsNull, Repository, ArrayContains } from 'typeorm';
+import { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
 
 
 @Injectable()
@@ -22,7 +23,7 @@ export class UsersService {
     return user;
   }
 
-  async create(createUserDto: CreateUserDto, currentUser: any) {
+  async create(createUserDto: CreateUserDto, currentUser: JwtPayload) {
     const exists = await this.usersRepository.findOneBy([
       { email: createUserDto.email },
       { username: createUserDto.username },

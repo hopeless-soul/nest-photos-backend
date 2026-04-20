@@ -2,6 +2,7 @@ import { Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Pos
 import { AuthGuard } from '@nestjs/passport';
 import { LikesService } from './likes.service';
 import { CurrentUser } from '../auth/decorators/user.decorator';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 @Controller('likes')
 export class LikesController {
@@ -12,7 +13,7 @@ export class LikesController {
     @HttpCode(HttpStatus.CREATED)
     like(
         @Param('photoId', ParseIntPipe) photoId: number,
-        @CurrentUser() user: any,
+        @CurrentUser() user: JwtPayload,
     ): Promise<{ likeCount: number }> {
         return this.likesService.like(photoId, user);
     }
@@ -22,7 +23,7 @@ export class LikesController {
     @HttpCode(HttpStatus.OK)
     unlike(
         @Param('photoId', ParseIntPipe) photoId: number,
-        @CurrentUser() user: any,
+        @CurrentUser() user: JwtPayload,
     ): Promise<{ likeCount: number }> {
         return this.likesService.unlike(photoId, user);
     }

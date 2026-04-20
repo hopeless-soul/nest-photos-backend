@@ -6,6 +6,7 @@ import { Bookmark } from './entities/bookmark.entity';
 import { Photo } from '../photos/entities/photo.entity';
 import { LikesService } from '../likes/likes.service';
 import { PhotoResponseDto } from '../photos/dto/photo-response.dto';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 @Injectable()
 export class BookmarksService {
@@ -17,7 +18,7 @@ export class BookmarksService {
         private likesService: LikesService,
     ) {}
 
-    async save(photoId: number, user: any): Promise<PhotoResponseDto> {
+    async save(photoId: number, user: JwtPayload): Promise<PhotoResponseDto> {
         const photo = await this.photosRepository.findOne({
             where: { id: photoId },
             relations: { author: true, comments: { author: true } },
@@ -39,7 +40,7 @@ export class BookmarksService {
         return plainToInstance(PhotoResponseDto, enriched, { excludeExtraneousValues: true });
     }
 
-    async unsave(photoId: number, user: any): Promise<void> {
+    async unsave(photoId: number, user: JwtPayload): Promise<void> {
         const bookmark = await this.bookmarksRepository.findOne({ where: { photoId, userId: user.userId } });
         if (!bookmark) throw new NotFoundException('You have not saved this photo');
         await this.bookmarksRepository.remove(bookmark);

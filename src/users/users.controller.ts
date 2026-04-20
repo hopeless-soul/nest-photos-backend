@@ -10,6 +10,7 @@ import { OptionalJwtGuard } from '../auth/guards/optional-jwt.guard';
 import { CurrentUser } from '../auth/decorators/user.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 @Controller('users')
 export class UsersController {
@@ -27,20 +28,20 @@ export class UsersController {
   @HttpCode(HttpStatus.CREATED)
   create(
     @Body() createUserDto: CreateUserDto,
-    @CurrentUser() currentUser: any
+    @CurrentUser() currentUser: JwtPayload
   ) {
     return this.usersService.create(createUserDto, currentUser);
   }
 
   @Get('me')
   @UseGuards(AuthGuard('jwt'))
-  getMe(@CurrentUser() user: any) {
+  getMe(@CurrentUser() user: JwtPayload) {
     return this.usersService.findOne(user.userId);
   }
 
   @Patch('me')
   @UseGuards(AuthGuard('jwt'))
-  updateMe(@CurrentUser() user: any, @Body() updateUserDto: UpdateUserDto) {
+  updateMe(@CurrentUser() user: JwtPayload, @Body() updateUserDto: UpdateUserDto) {
     return this.usersService.update(user.userId, updateUserDto);
   }
 

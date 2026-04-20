@@ -11,6 +11,7 @@ import { Role } from '../users/enums/role.enum';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { CurrentUser } from '../auth/decorators/user.decorator';
 import { PhotoStatsService } from './photo-stats.service';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 
 @Controller('photos')
@@ -37,7 +38,7 @@ export class PhotosController {
   @Post()
   @UseGuards(AuthGuard('jwt'))
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() createPhotoDto: CreatePhotoDto, @CurrentUser() user: any): Promise<Photo> {
+  create(@Body() createPhotoDto: CreatePhotoDto, @CurrentUser() user: JwtPayload): Promise<Photo> {
     console.log('incoming body:', createPhotoDto);
     return this.photosService.create(createPhotoDto, user);
   }
@@ -47,7 +48,7 @@ export class PhotosController {
   @Roles(Role.ADMIN, Role.USER)
   @HttpCode(HttpStatus.OK)
   findAll(
-    @CurrentUser() user: any,
+    @CurrentUser() user: JwtPayload,
     @Query() query: QueryPhotoDto
   ): Promise<PhotoResponseDto[]> {
     return this.photosService.findAll(user, query);
@@ -56,7 +57,7 @@ export class PhotosController {
   @Get('feed')
   @UseGuards(AuthGuard('jwt'))
   @HttpCode(HttpStatus.OK)
-  getFeed(@CurrentUser() user: any): Promise<PhotoResponseDto[]> {
+  getFeed(@CurrentUser() user: JwtPayload): Promise<PhotoResponseDto[]> {
     return this.photosService.getFeed(user.userId);
   }
 
@@ -74,13 +75,13 @@ export class PhotosController {
 
   @Get(':id')
   @UseGuards(AuthGuard('jwt'))
-  findOne(@Param('id') id: string, @CurrentUser() user: any) {
+  findOne(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
     return this.photosService.findOne(+id, user);
   }
 
   @Patch(':id')
   @UseGuards(AuthGuard('jwt'))
-  update(@Param('id') id: string, @Body() updatePhotoDto: UpdatePhotoDto, @CurrentUser() user: any) {
+  update(@Param('id') id: string, @Body() updatePhotoDto: UpdatePhotoDto, @CurrentUser() user: JwtPayload) {
     return this.photosService.update(+id, updatePhotoDto, user);
   }
 
