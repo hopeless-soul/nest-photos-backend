@@ -3,6 +3,7 @@ import { AuthService } from './auth.service';
 import { AuthGuard } from '@nestjs/passport';
 import { CurrentUser } from './decorators/user.decorator';
 import type { JwtPayload } from './interfaces/jwt-payload.interface';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -10,6 +11,8 @@ export class AuthController {
         private authService: AuthService
     ) {}
 
+    // Tighten the login endpoint
+    @Throttle({ default: { ttl: 60000, limit: 5 } }) // 5 req/min 
     @UseGuards(AuthGuard('local')) // Используем стратегию local для этого маршрута -> передаст юзера в req.user
     @Post('login')
     async login(@Request() req) {

@@ -9,6 +9,8 @@ import { UsersModule } from './users/users.module';
 import { CommentsModule } from './comments/comments.module';
 import { LikesModule } from './likes/likes.module';
 import { BookmarksModule } from './bookmarks/bookmarks.module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
@@ -16,6 +18,7 @@ import { BookmarksModule } from './bookmarks/bookmarks.module';
       isGlobal: true,
       envFilePath: '.env',
     }),
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }]), // 60 req/min
     DatabaseModule,
     PhotosModule,
     AuthModule,
@@ -25,6 +28,12 @@ import { BookmarksModule } from './bookmarks/bookmarks.module';
     BookmarksModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard
+    },
+    AppService,
+  ],
 })
 export class AppModule { }

@@ -40,7 +40,7 @@ JWT secret uses `config.get()` instead of `config.getOrThrow()` {cm:2026-04-20}
 # create-photo.dto.ts:8
 
 (F) HTTP security headers {cm:2026-04-20}
-(F) security-rate-limiting throttler
+(F) security-rate-limiting throttler {cm:2026-04-20}
 
 enrich issue (N+1) @photos
 
