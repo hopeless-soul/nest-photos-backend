@@ -6,6 +6,7 @@ export class CreatePhotoDto {
     title: string;
 
     @IsString()
+    @MaxLength(500)
     description: string;
 
     @IsUrl({

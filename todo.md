@@ -36,7 +36,7 @@ login is not checking isActive @auth {cm:2026-04-20}
 JWT secret uses `config.get()` instead of `config.getOrThrow()` {cm:2026-04-20}
 # jst.strategy.ts:10
 
-`CreatePhotoDto.description` has no `@MaxLength`
+`CreatePhotoDto.description` has no `@MaxLength` {cm:2026-04-20}
 # create-photo.dto.ts:8
 
 (F) HTTP security headers
