@@ -1,0 +1,55 @@
+
+split `getDailyStats()` @photos
+# Admin stats (getDailyStats — 10-iteration loop with N+1 queries)
+# Register `PhotoStatsService` as an additional provider in `PhotosModule`. 
+# The enrichment logic in `enrichPhotos` is also a candidate for a dedicated `PhotoEnrichmentService`, making it independently testable without mocking the full `PhotosService`.
+
+JwtPayload @global @jwtStategy
+# // photos.service.ts
+# async findAll(user: any, query: QueryPhotoDto) { ... }
+# async findOne(id: number, user: any) { ... }
+# async update(id: number, dto: UpdatePhotoDto, user: any) { ... }
+# _
+# Fix — define a shared interface once:
+# _
+# // src/auth/interfaces/jwt-payload.interface.ts
+# export interface JwtPayload {
+#   userId: number;
+#   email: string;
+#   username: string;
+#   roles: Role[];
+# }
+# _
+# @CurrentUser() decorator should return JwtPayload too:
+# // src/auth/decorators/current-user.decorator.ts
+# export const CurrentUser = createParamDecorator(
+#   (data: unknown, ctx: ExecutionContext): JwtPayload => {
+#     const request = ctx.switchToHttp().getRequest();
+#     return request.user;
+#   },
+# );
+
+hard delete is missing Roles decorator @comments
+
+login is not checking isActive @auth
+
+JWT secret uses `config.get()` instead of `config.getOrThrow()`
+# jst.strategy.ts:10
+
+`CreatePhotoDto.description` has no `@MaxLength`
+# create-photo.dto.ts:8
+
+(F) HTTP security headers
+(F) security-rate-limiting throttler
+
+enrich issue (N+1) @photos
+
+(E) `Photo.comments` is eagerly loaded at the entity level
+
+(F) Caching
+
+`DB_SYNC=false` silently enables synchronize
+
+`UsersService.create()` — check-then-insert race condition @users
+
+plainToInstance(ResponseDto, ...) is applied correctly in some methods but raw entities leak through in others. The codebase has two patterns in use simultaneously:
