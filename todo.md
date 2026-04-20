@@ -39,7 +39,7 @@ JWT secret uses `config.get()` instead of `config.getOrThrow()` {cm:2026-04-20}
 `CreatePhotoDto.description` has no `@MaxLength` {cm:2026-04-20}
 # create-photo.dto.ts:8
 
-(F) HTTP security headers
+(F) HTTP security headers {cm:2026-04-20}
 (F) security-rate-limiting throttler
 
 enrich issue (N+1) @photos
@@ -48,7 +48,7 @@ enrich issue (N+1) @photos
 
 (F) Caching
 
-`DB_SYNC=false` silently enables synchronize
+`DB_SYNC=false` silently enables synchronize {cm:2026-04-20}
 
 `UsersService.create()` — check-then-insert race condition @users
 

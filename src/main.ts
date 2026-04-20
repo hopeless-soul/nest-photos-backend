@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
+import helmet from 'helmet';
 
 let app;
 
@@ -8,6 +9,8 @@ async function bootstrap() {
   if (app) return app;
 
   app = await NestFactory.create(AppModule);
+
+  app.use(helmet()); // Adds security headers to responses
 
   app.enableCors({
     origin: (origin, callback) => {
