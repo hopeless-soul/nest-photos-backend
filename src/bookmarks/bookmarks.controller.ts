@@ -1,7 +1,7 @@
 import { Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { BookmarksService } from './bookmarks.service';
-import { CurrentUser } from '../auth/decorators/user.decorator';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { PhotoResponseDto } from '../photos/dto/photo-response.dto';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 

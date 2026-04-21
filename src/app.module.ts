@@ -12,6 +12,8 @@ import { BookmarksModule } from './bookmarks/bookmarks.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { CacheModule } from '@nestjs/cache-manager';
+import { ConversationsModule } from './conversations/conversations.module';
+import { MessagesModule } from './messages/messages.module';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { CacheModule } from '@nestjs/cache-manager';
     CommentsModule,
     LikesModule,
     BookmarksModule,
+    ConversationsModule,
+    MessagesModule,
   ],
   controllers: [AppController],
   providers: [

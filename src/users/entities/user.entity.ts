@@ -1,6 +1,8 @@
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn, VersionColumn } from "typeorm";
 import { Role } from "../enums/role.enum";
 import { Photo } from '../../photos/entities/photo.entity';
+import { ConversationParties } from "src/conversations/entities/conversation-parties.entity";
+import { Message } from "src/messages/entities/message.entity";
 
 @Index(['email'], { unique: true })
 @Index(['username'], { unique: true })
@@ -32,6 +34,15 @@ export class User {
 
     @OneToMany(() => Photo, photo => photo.author)
     photos: Photo[];
+
+    @Column({ type: 'timestamp', nullable: true, default: null })
+    lastSeen: Date | null;
+
+    @OneToMany(() => ConversationParties, (cp) => cp.user)
+    participations: ConversationParties[];
+
+    @OneToMany(() => Message, (m) => m.author)
+    messages: Message[];
 
     @CreateDateColumn() createdAt: Date;
     @UpdateDateColumn() updatedAt: Date;

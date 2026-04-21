@@ -5,6 +5,9 @@ import { Photo } from '../src/photos/entities/photo.entity';
 import { Role } from '../src/users/enums/role.enum';
 import * as bcrypt from 'bcrypt';
 import * as dotenv from 'dotenv';
+import { Like } from 'src/likes/entities/like.entity';
+import { Bookmark } from 'src/bookmarks/entities/bookmark.entity';
+import { Comment } from 'src/comments/entities/comment.entity';
 
 dotenv.config();
 
@@ -15,7 +18,7 @@ const dataSource = new DataSource({
     username: process.env.DB_USERNAME ?? 'postgres',
     password: process.env.DB_PASSWORD ?? 'secret',
     database: process.env.DB_NAME ?? 'myapp',
-    entities: [User, Photo],
+    entities: [Photo, User, Comment, Like, Bookmark],
     synchronize: false,
 });
 

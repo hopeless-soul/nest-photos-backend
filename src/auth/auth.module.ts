@@ -7,8 +7,8 @@ import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth.controller';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jst.strategy';
-import { RolesGuard } from './guards/roles.guard';
-import { OptionalJwtGuard } from './guards/optional-jwt.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { OptionalJwtGuard } from '../common/guards/optional-jwt.guard';
 import { UsersModule } from '../users/users.module';
 
 @Module({
@@ -23,6 +23,6 @@ import { UsersModule } from '../users/users.module';
   ],
   providers: [AuthService, LocalStrategy, JwtStrategy, RolesGuard, OptionalJwtGuard],
   controllers: [AuthController],
-  exports: [RolesGuard, OptionalJwtGuard],
+  exports: [RolesGuard, OptionalJwtGuard, JwtModule],
 })
 export class AuthModule { }

@@ -6,10 +6,10 @@ import { Role } from './enums/role.enum';
 import { AuthGuard } from '@nestjs/passport';
 
 import { QueryUserDto } from './dto/query-user.dto';
-import { OptionalJwtGuard } from '../auth/guards/optional-jwt.guard';
-import { CurrentUser } from '../auth/decorators/user.decorator';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
+import { OptionalJwtGuard } from '../common/guards/optional-jwt.guard';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 @Controller('users')

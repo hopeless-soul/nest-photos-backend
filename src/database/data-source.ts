@@ -5,6 +5,9 @@ import { Photo } from '../photos/entities/photo.entity';
 import { Comment } from '../comments/entities/comment.entity';
 import { Like } from '../likes/entities/like.entity';
 import { Bookmark } from '../bookmarks/entities/bookmark.entity';
+import { Conversation } from '../conversations/entities/conversation.entity';
+import { ConversationParties } from '../conversations/entities/conversation-parties.entity';
+import { Message } from '../messages/entities/message.entity';
 
 dotenv.config();
 
@@ -15,7 +18,7 @@ export default new DataSource({
     username: process.env.DB_USERNAME ?? 'postgres',
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    entities: [User, Photo, Comment, Like, Bookmark],
+    entities: [User, Photo, Comment, Like, Bookmark, Conversation, ConversationParties, Message],
     migrations: ['src/migrations/*.ts'],
     synchronize: false,
     ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
