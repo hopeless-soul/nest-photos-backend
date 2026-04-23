@@ -16,6 +16,7 @@ async function bootstrap() {
     origin: (origin, callback) => {
       const allowed = [
         'http://localhost:3001',
+        'http://localhost:4000',
         'https://nest-photos-frontend.vercel.app',
         process.env.FRONTEND_URL,
       ].filter(Boolean);

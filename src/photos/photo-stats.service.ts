@@ -18,7 +18,7 @@ export class PhotoStatsService {
             .createQueryBuilder('photo')
             .select("TO_CHAR(photo.createdAt, 'Mon DD')", 'date')
             .addSelect('COUNT(*)', 'count')
-            .where('photo.createdAt >= NOW() - INTERVAL :days', { days: `${days} days` });
+            .where(`photo.createdAt >= NOW() - INTERVAL '${days} days'`);
 
         if (!includeDeleted) {
             query = query.andWhere('photo.deletedAt IS NULL');

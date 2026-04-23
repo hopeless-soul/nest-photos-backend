@@ -8,6 +8,11 @@ import * as dotenv from 'dotenv';
 import { Like } from 'src/likes/entities/like.entity';
 import { Bookmark } from 'src/bookmarks/entities/bookmark.entity';
 import { Comment } from 'src/comments/entities/comment.entity';
+import { Conversation } from '../src/conversations/entities/conversation.entity';
+import { ConversationParties } from '../src/conversations/entities/conversation-parties.entity';
+import { Message } from '../src/messages/entities/message.entity';
+import { ConversationType } from '../src/common/enums/conversation-type.enum';
+import { ConversationRole } from '../src/common/enums/conversation-role.enum';
 
 dotenv.config();
 
@@ -18,7 +23,7 @@ const dataSource = new DataSource({
     username: process.env.DB_USERNAME ?? 'postgres',
     password: process.env.DB_PASSWORD ?? 'secret',
     database: process.env.DB_NAME ?? 'myapp',
-    entities: [Photo, User, Comment, Like, Bookmark],
+    entities: [Photo, User, Comment, Like, Bookmark, Conversation, ConversationParties, Message],
     synchronize: false,
 });
 
@@ -158,6 +163,57 @@ async function seed() {
         const saved = await photoRepo.save(photo);
         console.log(`   ✓ "${saved.title}" → ${p.author.username} (published: ${p.isPublished})`);
     }
+
+    // ── Seed conversations ──
+    console.log('💬 Seeding conversations...');
+
+    const convRepo = dataSource.getRepository(Conversation);
+    const partiesRepo = dataSource.getRepository(ConversationParties);
+    const msgRepo = dataSource.getRepository(Message);
+
+    // Direct: alice ↔ bob
+    const dmAliceBob = convRepo.create({ type: ConversationType.DIRECT });
+    const savedDmAliceBob = await convRepo.save(dmAliceBob);
+    await partiesRepo.save([
+        partiesRepo.create({ conversation: savedDmAliceBob, user: savedAlice, role: ConversationRole.OWNER }),
+        partiesRepo.create({ conversation: savedDmAliceBob, user: savedBob, role: ConversationRole.MEMBER }),
+    ]);
+
+    const dm1Msg1 = await msgRepo.save(msgRepo.create({ conversation: savedDmAliceBob, author: savedAlice, content: 'Hey Bob, loved your Desert Dunes shot!' }));
+    await msgRepo.save(msgRepo.create({ conversation: savedDmAliceBob, author: savedBob, content: 'Thanks! Took it at sunrise. Your Ocean Waves one is stunning too.', replyTo: dm1Msg1, replyToId: dm1Msg1.id }));
+    const dm1Msg3 = msgRepo.create({ conversation: savedDmAliceBob, author: savedAlice, content: 'Thanks! I almost didn\'t post it.' });
+    dm1Msg3.editedAt = new Date();
+    await msgRepo.save(dm1Msg3);
+    console.log(`   ✓ DIRECT alice ↔ bob (3 messages)`);
+
+    // Direct: admin ↔ alice
+    const dmAdminAlice = convRepo.create({ type: ConversationType.DIRECT });
+    const savedDmAdminAlice = await convRepo.save(dmAdminAlice);
+    await partiesRepo.save([
+        partiesRepo.create({ conversation: savedDmAdminAlice, user: savedAdmin, role: ConversationRole.OWNER }),
+        partiesRepo.create({ conversation: savedDmAdminAlice, user: savedAlice, role: ConversationRole.MEMBER }),
+    ]);
+
+    const dm2Msg1 = await msgRepo.save(msgRepo.create({ conversation: savedDmAdminAlice, author: savedAdmin, content: 'Alice, your Forest Path photo got flagged for review — just a routine check.' }));
+    const dm2Msg2 = msgRepo.create({ conversation: savedDmAdminAlice, author: savedAlice, content: 'Oh no, is everything okay?' });
+    dm2Msg2.deletedAt = new Date();
+    await msgRepo.save(dm2Msg2);
+    await msgRepo.save(msgRepo.create({ conversation: savedDmAdminAlice, author: savedAdmin, content: 'All clear! False positive. You\'re good to go.', replyTo: dm2Msg1, replyToId: dm2Msg1.id }));
+    console.log(`   ✓ DIRECT admin ↔ alice (3 messages, 1 soft-deleted)`);
+
+    // Group: Photo Crew (admin, alice, bob)
+    const groupCrew = convRepo.create({ type: ConversationType.GROUP, name: 'Photo Crew', description: 'Sharing shots and feedback' });
+    const savedGroupCrew = await convRepo.save(groupCrew);
+    await partiesRepo.save([
+        partiesRepo.create({ conversation: savedGroupCrew, user: savedAdmin, role: ConversationRole.OWNER }),
+        partiesRepo.create({ conversation: savedGroupCrew, user: savedAlice, role: ConversationRole.ADMIN }),
+        partiesRepo.create({ conversation: savedGroupCrew, user: savedBob, role: ConversationRole.MEMBER }),
+    ]);
+
+    await msgRepo.save(msgRepo.create({ conversation: savedGroupCrew, author: savedAdmin, content: 'Welcome to Photo Crew everyone!' }));
+    await msgRepo.save(msgRepo.create({ conversation: savedGroupCrew, author: savedAlice, content: 'Excited to be here 📸' }));
+    await msgRepo.save(msgRepo.create({ conversation: savedGroupCrew, author: savedBob, content: 'Same! Anyone going to the city shoot this weekend?' }));
+    console.log(`   ✓ GROUP "Photo Crew" — admin(OWNER), alice(ADMIN), bob(MEMBER) (3 messages)`);
 
     console.log('\n🎉 Seed complete!');
     console.log('\nTest credentials:');

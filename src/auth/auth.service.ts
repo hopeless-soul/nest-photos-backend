@@ -12,8 +12,8 @@ export class AuthService {
     ) { }
 
     // Validates user credentials
-    async validateUser(email: string, password: string): Promise<any> {
-        const user = await this.usersService.findOneByEmail(email);
+    async validateUser(identifier: string, password: string): Promise<any> {
+        const user = await this.usersService.findOneByIdentifier(identifier);
         if (user && user.isActive && await bcrypt.compare(password, user.password)) {
             return {
                 userId: user.id,

@@ -1,6 +1,7 @@
 import { Strategy } from 'passport-local';
 import { PassportStrategy } from '@nestjs/passport';
 import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { Request } from 'express';
 import { AuthService } from "../auth.service";
 
 @Injectable()
@@ -9,16 +10,24 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
         private authService: AuthService
     ) {
         super({
-            usernameField: 'email' // По умолчанию ищет 'username'
+            usernameField: 'identifier',
+            passReqToCallback: true,
         });
     }
 
-    async validate(email: string, password: string) {
-        const user = await this.authService.validateUser(email, password);
-        
+    // Normalize email/username into a single 'identifier' field before passport
+    // checks for it, so both { email, password } and { username, password } work.
+    authenticate(req: Request, options?: any) {
+        req.body.identifier = req.body.identifier || req.body.email || req.body.username;
+        super.authenticate(req, options);
+    }
+
+    async validate(_req: Request, identifier: string, password: string) {
+        const user = await this.authService.validateUser(identifier, password);
+
         if (!user) {
             throw new UnauthorizedException();
         }
-        return user; // Это попадет в req.user
+        return user;
     }
 }

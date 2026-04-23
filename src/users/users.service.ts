@@ -102,6 +102,16 @@ export class UsersService {
     return user;
   }
 
+  async findOneByIdentifier(identifier: string): Promise<User | null> {
+    const isEmail = identifier.includes('@');
+    return this.usersRepository.findOne({
+      where: isEmail
+        ? { email: identifier, isActive: true }
+        : { username: identifier, isActive: true },
+      select: ['id', 'email', 'username', 'password', 'roles', 'isActive'],
+    });
+  }
+
   async getPublicProfile(username: string) {
     const user = await this.usersRepository.findOneBy({ username });
     if (!user) throw new NotFoundException(`User ${username} not found`);
