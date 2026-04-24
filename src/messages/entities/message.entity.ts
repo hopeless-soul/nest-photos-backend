@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { Conversation } from 'src/conversations/entities/conversation.entity';
 import { User } from 'src/users/entities/user.entity';
+import { MessageType } from 'src/common/enums/message-type.enum';
 
 @Entity('messages')
 export class Message {
@@ -23,6 +24,9 @@ export class Message {
   @ManyToOne(() => User, (u) => u.messages, { onDelete: 'CASCADE' })
   @Index()
   author: User;
+
+  @Column({ type: 'enum', enum: MessageType, default: MessageType.USER })
+  type: MessageType;
 
   @Column({ type: 'text' })
   content: string;

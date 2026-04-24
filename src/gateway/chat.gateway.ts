@@ -13,11 +13,10 @@ import {
   WsException,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { ConversationParties } from '../conversations/entities/conversation-parties.entity';
 import { Message } from 'src/messages/entities/message.entity';
 import { User } from 'src/users/entities/user.entity';
-import { UsersService } from '../users/users.service';
 import { PresenceQueryDto } from './dto/presence-query.dto';
 
 interface AuthenticatedSocket extends Socket {
@@ -53,7 +52,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   constructor(
     private readonly jwtService: JwtService,
-    private readonly usersService: UsersService,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     @InjectRepository(ConversationParties)
@@ -218,10 +216,15 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.lastPresenceQuery.set(user.id, now);
 
     try {
-      // Get users to build presence map
-      const users = data.userIds && data.userIds.length > 0
-        ? await Promise.all(data.userIds.map((id: string) => this.usersService.findOne(id)))
-        : await this.usersService.findAll({});
+      if (!data.userIds || data.userIds.length === 0) {
+        client.emit('presence:snapshot', { presenceMap: {} });
+        return;
+      }
+
+      const users = await this.userRepository.find({
+        where: { id: In(data.userIds) },
+        select: ['id'],
+      });
 
       // Build presence map: userId → isOnline
       const presenceMap: Record<string, boolean> = {};
@@ -237,6 +240,52 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         `Presence query failed for user ${user.id}: ${error instanceof Error ? error.message : 'Unknown error'}`,
       );
       client.emit('error', { message: 'Failed to query presence' });
+    }
+  }
+
+  @SubscribeMessage('presence:contacts')
+  async handlePresenceContacts(
+    @ConnectedSocket() client: AuthenticatedSocket,
+  ): Promise<void> {
+    const user = client.user;
+    if (!user) { client.emit('error', { message: 'Unauthorized' }); return; }
+
+    try {
+      const conversationIds = client.conversationIds ?? [];
+      if (conversationIds.length === 0) {
+        client.emit('presence:snapshot', { presenceMap: {} });
+        return;
+      }
+
+      const parties = await this.participantRepository.find({
+        where: { conversation: { id: In(conversationIds) } },
+        relations: ['user'],
+        select: { id: true, user: { id: true, username: true, lastSeen: true } },
+      });
+
+      const seen = new Set<string>();
+      const presenceMap: Record<string, { isOnline: boolean; username: string; lastSeen?: string }> = {};
+
+      for (const p of parties) {
+        if (seen.has(p.user.id)) continue;
+        seen.add(p.user.id);
+        if (p.user.id === user.id) continue;
+
+        const sockets = this.onlineUsers.get(p.user.id);
+        const isOnline = (sockets?.size ?? 0) > 0;
+        presenceMap[p.user.id] = {
+          username: p.user.username,
+          isOnline,
+          ...(!isOnline && p.user.lastSeen ? { lastSeen: p.user.lastSeen.toISOString() } : {}),
+        };
+      }
+
+      client.emit('presence:snapshot', { presenceMap });
+    } catch (error) {
+      this.logger.error(
+        `presence:contacts failed for user ${user.id}: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+      client.emit('error', { message: 'Failed to fetch presence' });
     }
   }
 

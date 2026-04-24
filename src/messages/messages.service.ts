@@ -111,6 +111,7 @@ export class MessagesService {
             .createQueryBuilder('m')
             .leftJoinAndSelect('m.author', 'author')
             .leftJoinAndSelect('m.replyTo', 'replyTo')
+            .leftJoinAndSelect('replyTo.author', 'replyToAuthor')
             .where('m.conversationId = :conversationId', { conversationId })
             .andWhere('m.deletedAt IS NULL')
             .orderBy('m.createdAt', 'DESC')
@@ -215,7 +216,7 @@ export class MessagesService {
                 conversation: { id: conversationId },
                 deletedAt: IsNull(),
             },
-            relations: ['conversation', 'author', 'replyTo'],
+            relations: ['conversation', 'author', 'replyTo', 'replyTo.author'],
         });
 
         if (!message) {

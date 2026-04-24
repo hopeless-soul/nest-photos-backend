@@ -11,7 +11,9 @@ import { DataSource, In, Repository } from 'typeorm';
 import { ChatGateway } from '../gateway/chat.gateway';
 import { ConversationRole } from '../common/enums/conversation-role.enum';
 import { ConversationType } from '../common/enums/conversation-type.enum';
+import { MessageType } from '../common/enums/message-type.enum';
 import { User } from 'src/users/entities/user.entity';
+import { Message } from 'src/messages/entities/message.entity';
 import type { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
 import { CreateConversationDto } from './dto/create-conversation.dto';
 import { InviteParticipantsDto } from './dto/invite-participants.dto';
@@ -30,6 +32,8 @@ export class ConversationsService {
         private readonly participantRepository: Repository<ConversationParties>,
         @InjectRepository(User)
         private readonly userRepository: Repository<User>,
+        @InjectRepository(Message)
+        private readonly messageRepository: Repository<Message>,
         private readonly dataSource: DataSource,
         private readonly chatGateway: ChatGateway,
     ) { }
@@ -263,6 +267,11 @@ export class ConversationsService {
                 }
 
                 await this.chatGateway.joinUserToConversation(user.id, conversationId);
+                await this.createSystemMessage(
+                    conversationId,
+                    actor.userId,
+                    `${actor.username} added ${user.username} to the group`,
+                );
             }
         }
         return created;
@@ -309,8 +318,14 @@ export class ConversationsService {
             targetMembership,
         );
 
+        const targetUser = await this.userRepository.findOne({ where: { id: targetUserId } });
         await this.participantRepository.remove(targetMembership);
         this.chatGateway.leaveUserFromConversation(targetUserId, conversationId);
+        await this.createSystemMessage(
+            conversationId,
+            actor.userId,
+            `${actor.username} removed ${targetUser?.username ?? targetUserId} from the group`,
+        );
     }
 
     async leaveConversation(
@@ -337,6 +352,33 @@ export class ConversationsService {
 
         await this.participantRepository.remove(membership);
         this.chatGateway.leaveUserFromConversation(actor.userId, conversationId);
+        await this.createSystemMessage(
+            conversationId,
+            actor.userId,
+            `${actor.username} left the group`,
+        );
+    }
+
+    private async createSystemMessage(
+        conversationId: string,
+        actorId: string,
+        content: string,
+    ): Promise<void> {
+        const message = this.messageRepository.create({
+            conversation: { id: conversationId } as Conversation,
+            author: { id: actorId } as User,
+            content,
+            type: MessageType.SYSTEM,
+        });
+        await this.messageRepository.save(message);
+
+        const full = await this.messageRepository.findOne({
+            where: { id: message.id },
+            relations: ['conversation', 'author', 'replyTo'],
+        });
+        if (full) {
+            this.chatGateway.emitMessageCreated(conversationId, full);
+        }
     }
 
     private async ensureGroupRemainsManagedAfterRemoval(
