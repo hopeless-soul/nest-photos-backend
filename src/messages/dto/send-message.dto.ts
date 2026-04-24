@@ -1,11 +1,28 @@
-import { IsOptional, IsString, IsUUID, Length } from 'class-validator';
+import { IsOptional, IsString, IsUrl, IsUUID, Length, ValidateIf } from 'class-validator';
 
 export class SendMessageDto {
+  @IsOptional()
   @IsString()
   @Length(1, 4000)
-  content: string;
+  content?: string;
 
   @IsOptional()
   @IsUUID()
   replyToMessageId?: string;
+
+  @IsOptional()
+  @IsString()
+  photoId?: string;
+
+  @IsOptional()
+  @IsUrl()
+  photoUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 255)
+  photoTitle?: string;
+
+  @ValidateIf((o: SendMessageDto) => !o.content && !o.photoId)
+  mustHaveContentOrPhoto?: never;
 }

@@ -60,6 +60,12 @@ export class UsersController {
     return this.usersService.findOne(id);
   }
 
+  @Get('search')
+  @UseGuards(AuthGuard('jwt'))
+  searchByUsername(@Query('username') username: string) {
+    return this.usersService.searchByUsername(username ?? '');
+  }
+
   @Get('public/:username')
   getPublicProfile(@Param('username') username: string) {
     return this.usersService.getPublicProfile(username);

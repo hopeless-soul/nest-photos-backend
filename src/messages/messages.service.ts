@@ -38,8 +38,11 @@ export class MessagesService {
         conversationId: string,
         dto: SendMessageDto,
     ): Promise<Message> {
+        if (!dto.content && !dto.photoId) {
+            throw new BadRequestException('Message must have content or a photo attachment');
+        }
         this.logger.debug(
-            `[MessagesService:send] Starting with: { conversationId: ${conversationId}, userId: ${actor.userId}, content: "${dto.content.substring(0, 50)}..." }`,
+            `[MessagesService:send] Starting with: { conversationId: ${conversationId}, userId: ${actor.userId}, content: "${dto.content?.substring(0, 50) ?? '(photo)'}..." }`,
         );
 
         // Verify membership
@@ -64,7 +67,10 @@ export class MessagesService {
         const message = this.messageRepository.create({
             conversation: { id: conversationId },
             author: { id: actor.userId } as unknown as User,
-            content: dto.content,
+            content: dto.content ?? null,
+            photoId: dto.photoId ?? null,
+            photoUrl: dto.photoUrl ?? null,
+            photoTitle: dto.photoTitle ?? null,
             replyTo,
             replyToId: replyTo?.id ?? null,
         });

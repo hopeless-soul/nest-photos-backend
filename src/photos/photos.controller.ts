@@ -10,6 +10,7 @@ import { QueryPhotoDto } from './dto/query-photo.dto';
 import { Role } from '../users/enums/role.enum';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { OptionalJwtGuard } from '../common/guards/optional-jwt.guard';
 import { PhotoStatsService } from './photo-stats.service';
 import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 import { CacheInterceptor, CacheTTL } from '@nestjs/cache-manager';
@@ -67,6 +68,12 @@ export class PhotosController {
   @Get('public/user/:username')
   getPublicUserPhotos(@Param('username') username: string) {
     return this.photosService.getPublicUserPhotos(username);
+  }
+
+  @Get('public/:id')
+  @UseGuards(OptionalJwtGuard)
+  getPublicById(@Param('id') id: string, @CurrentUser() user: JwtPayload | null) {
+    return this.photosService.getPublicById(id, user?.userId ?? undefined);
   }
 
   @Get('deleted')

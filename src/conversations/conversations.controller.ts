@@ -18,6 +18,7 @@ import { ConversationsService } from './conversations.service';
 import { CreateConversationDto } from './dto/create-conversation.dto';
 import { InviteParticipantsDto } from './dto/invite-participants.dto';
 import { UpdateConversationDto } from './dto/update-conversation.dto';
+import { UpdateParticipantRoleDto } from './dto/update-participant-role.dto';
 
 @Controller('conversations')
 @UseGuards(JwtAuthGuard)
@@ -67,6 +68,17 @@ export class ConversationsController {
     @Param('conversationId', ParseUUIDPipe) conversationId: string,
   ) {
     return this.conversationsService.leaveConversation(user, conversationId);
+  }
+
+  @Patch(':conversationId/participants/:userId/role')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  updateParticipantRole(
+    @CurrentUser() user: JwtPayload,
+    @Param('conversationId', ParseUUIDPipe) conversationId: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Body() dto: UpdateParticipantRoleDto,
+  ) {
+    return this.conversationsService.updateParticipantRole(user, conversationId, userId, dto.role);
   }
 
   @Delete(':conversationId/participants/:userId')

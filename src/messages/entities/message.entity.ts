@@ -36,8 +36,17 @@ export class Message {
   @Column({ type: 'jsonb', nullable: true, default: null })
   eventData: SystemEventData;
 
-  @Column({ type: 'text' })
-  content: string;
+  @Column({ type: 'text', nullable: true })
+  content: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  photoId: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  photoUrl: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  photoTitle: string | null;
 
   @ManyToOne(() => Message, { nullable: true, onDelete: 'SET NULL' })
   replyTo: Message | null;

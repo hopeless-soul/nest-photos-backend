@@ -94,6 +94,16 @@ export class PhotosService {
     return plainToInstance(PhotoResponseDto, enriched, { excludeExtraneousValues: true });
   }
 
+  async getPublicById(id: string, userId?: string): Promise<PhotoResponseDto> {
+    const photo = await this.photosRepository.findOne({
+      where: { id, isPublished: true },
+      relations: { comments: { author: true }, author: true },
+    });
+    if (!photo) throw new NotFoundException(`Photo #${id} not found`);
+    const [enriched] = await this.enrichPhotos([photo], userId);
+    return plainToInstance(PhotoResponseDto, enriched, { excludeExtraneousValues: true });
+  }
+
   async getPublicUserPhotos(username: string) {
     const photos = await this.photosRepository.find({
       where: { isPublished: true, author: { username } },

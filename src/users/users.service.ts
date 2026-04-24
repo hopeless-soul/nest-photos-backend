@@ -119,6 +119,16 @@ export class UsersService {
     return result;
   }
 
+  async searchByUsername(query: string) {
+    if (!query || query.length < 2) return [];
+    const users = await this.usersRepository.find({
+      where: { username: ILike(`%${query}%`), isActive: true },
+      order: { username: 'ASC' },
+      take: 20,
+    });
+    return users.map(({ password, ...u }) => u);
+  }
+
 
   async update(id: string, updateUserDto: UpdateUserDto) {
     const user = await this.findUserOrThrow(id);

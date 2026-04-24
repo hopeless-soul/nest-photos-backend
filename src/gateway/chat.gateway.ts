@@ -463,6 +463,15 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       .emit('conversation.participant_left', payload);
   }
 
+  emitParticipantRoleChanged(
+    conversationId: string,
+    payload: { conversationId: string; userId: string; role: string },
+  ): void {
+    this.server
+      .to(`conversation:${conversationId}`)
+      .emit('conversation.participant_role_changed', payload);
+  }
+
   private extractToken(client: Socket): string {
     const authHeader = client.handshake.headers['authorization'] as string;
     if (authHeader?.startsWith('Bearer ')) {

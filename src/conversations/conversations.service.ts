@@ -452,4 +452,50 @@ export class ConversationsService {
         });
         return membership?.role ?? null;
     }
+
+    async updateParticipantRole(
+        actor: JwtPayload,
+        conversationId: string,
+        targetUserId: string,
+        role: ConversationRole.ADMIN | ConversationRole.MEMBER,
+    ): Promise<void> {
+        const conversation = await this.findOne(actor, conversationId);
+
+        if (conversation.type !== ConversationType.GROUP) {
+            throw new BadRequestException('Cannot change roles in a direct conversation');
+        }
+
+        const actorMembership = await this.participantRepository.findOne({
+            where: { conversation: { id: conversationId }, user: { id: actor.userId } },
+        });
+
+        if (!actorMembership || actorMembership.role !== ConversationRole.OWNER) {
+            throw new ForbiddenException('Only the OWNER can change participant roles');
+        }
+
+        if (actor.userId === targetUserId) {
+            throw new BadRequestException('Cannot change your own role');
+        }
+
+        const targetMembership = await this.participantRepository.findOne({
+            where: { conversation: { id: conversationId }, user: { id: targetUserId } },
+        });
+
+        if (!targetMembership) {
+            throw new NotFoundException('Participant not found');
+        }
+
+        if (targetMembership.role === ConversationRole.OWNER) {
+            throw new ForbiddenException('Cannot change the OWNER\'s role');
+        }
+
+        targetMembership.role = role;
+        await this.participantRepository.save(targetMembership);
+
+        this.chatGateway.emitParticipantRoleChanged(conversationId, {
+            conversationId,
+            userId: targetUserId,
+            role,
+        });
+    }
 }
