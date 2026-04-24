@@ -11,6 +11,8 @@ import {
 import { Conversation } from 'src/conversations/entities/conversation.entity';
 import { User } from 'src/users/entities/user.entity';
 import { MessageType } from 'src/common/enums/message-type.enum';
+import { SystemEvent } from 'src/common/enums/system-event.enum';
+import type { SystemEventData } from 'src/messages/types/system-event-data.types';
 
 @Entity('messages')
 export class Message {
@@ -27,6 +29,12 @@ export class Message {
 
   @Column({ type: 'enum', enum: MessageType, default: MessageType.USER })
   type: MessageType;
+
+  @Column({ type: 'enum', enum: SystemEvent, nullable: true, default: null })
+  systemEvent: SystemEvent | null;
+
+  @Column({ type: 'jsonb', nullable: true, default: null })
+  eventData: SystemEventData;
 
   @Column({ type: 'text' })
   content: string;

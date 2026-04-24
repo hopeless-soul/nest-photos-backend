@@ -12,6 +12,8 @@ import { ChatGateway } from '../gateway/chat.gateway';
 import { ConversationRole } from '../common/enums/conversation-role.enum';
 import { ConversationType } from '../common/enums/conversation-type.enum';
 import { MessageType } from '../common/enums/message-type.enum';
+import { SystemEvent } from '../common/enums/system-event.enum';
+import type { SystemEventData } from '../messages/types/system-event-data.types';
 import { User } from 'src/users/entities/user.entity';
 import { Message } from 'src/messages/entities/message.entity';
 import type { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
@@ -187,11 +189,33 @@ export class ConversationsService {
             );
         }
 
+        const oldName = conversation.name;
+        const oldAvatar = conversation.avatar;
+
         if (dto.name !== undefined) conversation.name = dto.name;
         if (dto.avatar !== undefined) conversation.avatar = dto.avatar;
         if (dto.description !== undefined) conversation.description = dto.description;
 
-        return this.conversationRepository.save(conversation);
+        const saved = await this.conversationRepository.save(conversation);
+
+        if (dto.name !== undefined && dto.name !== oldName) {
+            await this.createSystemMessage(
+                conversationId,
+                actor.userId,
+                SystemEvent.CONVERSATION_RENAMED,
+                { from: oldName ?? '', to: dto.name },
+            );
+        }
+        if (dto.avatar !== undefined && dto.avatar !== oldAvatar) {
+            await this.createSystemMessage(
+                conversationId,
+                actor.userId,
+                SystemEvent.CONVERSATION_AVATAR_CHANGED,
+                { from: oldAvatar ?? '', to: dto.avatar },
+            );
+        }
+
+        return saved;
     }
 
     async inviteParticipants(
@@ -270,7 +294,8 @@ export class ConversationsService {
                 await this.createSystemMessage(
                     conversationId,
                     actor.userId,
-                    `${actor.username} added ${user.username} to the group`,
+                    SystemEvent.PARTICIPANT_ADDED,
+                    { subject: { id: user.id, username: user.username } },
                 );
             }
         }
@@ -324,7 +349,8 @@ export class ConversationsService {
         await this.createSystemMessage(
             conversationId,
             actor.userId,
-            `${actor.username} removed ${targetUser?.username ?? targetUserId} from the group`,
+            SystemEvent.PARTICIPANT_REMOVED,
+            { subject: { id: targetUserId, username: targetUser?.username ?? targetUserId } },
         );
     }
 
@@ -355,20 +381,24 @@ export class ConversationsService {
         await this.createSystemMessage(
             conversationId,
             actor.userId,
-            `${actor.username} left the group`,
+            SystemEvent.PARTICIPANT_LEFT,
+            { subject: { id: actor.userId, username: actor.username } },
         );
     }
 
     private async createSystemMessage(
         conversationId: string,
         actorId: string,
-        content: string,
+        systemEvent: SystemEvent,
+        eventData: SystemEventData,
     ): Promise<void> {
         const message = this.messageRepository.create({
             conversation: { id: conversationId } as Conversation,
             author: { id: actorId } as User,
-            content,
+            content: '',
             type: MessageType.SYSTEM,
+            systemEvent,
+            eventData,
         });
         await this.messageRepository.save(message);
 
