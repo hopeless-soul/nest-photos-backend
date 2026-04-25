@@ -18,7 +18,9 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
     // Normalize email/username into a single 'identifier' field before passport
     // checks for it, so both { email, password } and { username, password } work.
     authenticate(req: Request, options?: any) {
-        req.body.identifier = req.body.identifier || req.body.email || req.body.username;
+        const body = (req as any).body;
+        body.identifier = body.identifier || body.email || body.username;
+        // @ts-ignore
         super.authenticate(req, options);
     }
 

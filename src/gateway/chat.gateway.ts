@@ -15,8 +15,8 @@ import {
 import { Server, Socket } from 'socket.io';
 import { In, Repository } from 'typeorm';
 import { ConversationParties } from '../conversations/entities/conversation-parties.entity';
-import { Message } from 'src/messages/entities/message.entity';
-import { User } from 'src/users/entities/user.entity';
+import { Message } from '../messages/entities/message.entity';
+import { User } from '../users/entities/user.entity';
 import { PresenceQueryDto } from './dto/presence-query.dto';
 
 interface AuthenticatedSocket extends Socket {
