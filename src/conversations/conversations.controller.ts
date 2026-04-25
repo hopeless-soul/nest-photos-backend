@@ -13,6 +13,9 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
+import { Role } from '../users/enums/role.enum';
 import type { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
 import { ConversationsService } from './conversations.service';
 import { CreateConversationDto } from './dto/create-conversation.dto';
@@ -50,6 +53,23 @@ export class ConversationsController {
     @Body() dto: UpdateConversationDto,
   ) {
     return this.conversationsService.update(user, conversationId, dto);
+  }
+
+  @Delete(':conversationId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  softDelete(
+    @CurrentUser() user: JwtPayload,
+    @Param('conversationId', ParseUUIDPipe) conversationId: string,
+  ) {
+    return this.conversationsService.softDelete(user, conversationId);
+  }
+
+  @Delete(':conversationId/hard')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  hardDelete(@Param('conversationId', ParseUUIDPipe) conversationId: string) {
+    return this.conversationsService.hardDelete(conversationId);
   }
 
   @Post(':conversationId/participants')

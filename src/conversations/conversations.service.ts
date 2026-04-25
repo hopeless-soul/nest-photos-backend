@@ -15,6 +15,7 @@ import { MessageType } from '../common/enums/message-type.enum';
 import { SystemEvent } from '../common/enums/system-event.enum';
 import type { SystemEventData } from '../messages/types/system-event-data.types';
 import { User } from 'src/users/entities/user.entity';
+import { Role } from 'src/users/enums/role.enum';
 import { Message } from 'src/messages/entities/message.entity';
 import type { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
 import { CreateConversationDto } from './dto/create-conversation.dto';
@@ -442,6 +443,40 @@ export class ConversationsService {
                 'Cannot leave or remove the last OWNER/ADMIN. Transfer ownership first.',
             );
         }
+    }
+
+    async softDelete(actor: JwtPayload, conversationId: string): Promise<void> {
+        const conversation = await this.conversationRepository.findOne({
+            where: { id: conversationId },
+            relations: { participants: { user: true } },
+        });
+        if (!conversation) throw new NotFoundException('Conversation not found');
+
+        const isAppAdmin = actor.roles.includes(Role.ADMIN);
+        const membership = conversation.participants.find(p => p.user.id === actor.userId);
+
+        if (conversation.type === ConversationType.DIRECT) {
+            if (!membership && !isAppAdmin) {
+                throw new ForbiddenException('Only conversation participants or admins can delete this conversation');
+            }
+        } else {
+            if (membership?.role !== ConversationRole.OWNER && !isAppAdmin) {
+                throw new ForbiddenException('Only the conversation owner or admins can delete this group');
+            }
+        }
+
+        await this.conversationRepository.softDelete(conversationId);
+    }
+
+    async hardDelete(conversationId: string): Promise<void> {
+        const exists = await this.conversationRepository.findOne({
+            where: { id: conversationId },
+            withDeleted: true,
+            select: ['id'],
+        });
+        if (!exists) throw new NotFoundException('Conversation not found');
+        // DB-level CASCADE on participants and messages handles related rows
+        await this.conversationRepository.delete(conversationId);
     }
 
     async getParticipantRole(
