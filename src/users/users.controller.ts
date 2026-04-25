@@ -53,17 +53,17 @@ export class UsersController {
     return this.usersService.findAll(query);
   }
 
+  @Get('search')
+  @UseGuards(AuthGuard('jwt'))
+  searchByUsername(@Query('username') username: string) {
+    return this.usersService.searchByUsername(username ?? '');
+  }
+
   @Get(':id')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(Role.ADMIN)
   findOne(@Param('id') id: string) {
     return this.usersService.findOne(id);
-  }
-
-  @Get('search')
-  @UseGuards(AuthGuard('jwt'))
-  searchByUsername(@Query('username') username: string) {
-    return this.usersService.searchByUsername(username ?? '');
   }
 
   @Get('public/:username')

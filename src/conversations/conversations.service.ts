@@ -75,9 +75,10 @@ export class ConversationsService {
             .getOne();
 
         if (existing) {
-            throw new ConflictException(
-                'A direct conversation with this user already exists',
-            );
+            // throw new ConflictException(
+            //     'A direct conversation with this user already exists',
+            // );
+            return this.findOne(actor, existing.id);
         }
 
         const savedId = await this.dataSource.transaction(async (manager) => {

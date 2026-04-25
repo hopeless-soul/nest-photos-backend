@@ -6,8 +6,10 @@ import { User } from './entities/user.entity';
 import * as bcrypt from 'bcrypt';
 import { Role } from './enums/role.enum';
 import { QueryUserDto } from './dto/query-user.dto';
+import { UserSearchResponseDto } from './dto/user-search-response.dto';
 import { Between, ILike, MoreThanOrEqual, LessThanOrEqual, Not, IsNull, Repository, ArrayContains, DataSource } from 'typeorm';
 import { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
+import { plainToInstance } from 'class-transformer';
 
 
 @Injectable()
@@ -119,14 +121,18 @@ export class UsersService {
     return result;
   }
 
-  async searchByUsername(query: string) {
+  async searchByUsername(query: string): Promise<UserSearchResponseDto[]> {
     if (!query || query.length < 2) return [];
-    const users = await this.usersRepository.find({
-      where: { username: ILike(`%${query}%`), isActive: true },
-      order: { username: 'ASC' },
-      take: 20,
-    });
-    return users.map(({ password, ...u }) => u);
+    const qb = this.usersRepository
+      .createQueryBuilder('user')
+      .where('user.username ILIKE :q', { q: `%${query}%` })
+      .andWhere('user.isActive = :active', { active: true })
+      .orderBy('user.username', 'ASC')
+      .take(20);
+    qb.loadRelationCountAndMap('user.postCount', 'user.photos', 'photo',
+      (qb2) => qb2.where('photo.isPublished = :pub', { pub: true }));
+    const users = await qb.getMany();
+    return plainToInstance(UserSearchResponseDto, users, { excludeExtraneousValues: true });
   }
 
 
