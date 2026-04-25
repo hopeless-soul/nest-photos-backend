@@ -9,7 +9,7 @@ import { Conversation } from '../conversations/entities/conversation.entity';
 import { ConversationParties } from '../conversations/entities/conversation-parties.entity';
 import { Message } from '../messages/entities/message.entity';
 
-dotenv.config();
+dotenv.config({ path: process.env.ENV_FILE ?? '.env', override: true });
 
 export default new DataSource({
     type: 'postgres',

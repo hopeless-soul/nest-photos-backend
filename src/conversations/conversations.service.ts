@@ -347,6 +347,7 @@ export class ConversationsService {
 
         const targetUser = await this.userRepository.findOne({ where: { id: targetUserId } });
         await this.participantRepository.remove(targetMembership);
+        this.chatGateway.emitParticipantRemoved(conversationId, { userId: targetUserId, conversationId });
         this.chatGateway.leaveUserFromConversation(targetUserId, conversationId);
         await this.createSystemMessage(
             conversationId,
@@ -379,13 +380,16 @@ export class ConversationsService {
         await this.ensureGroupRemainsManagedAfterRemoval(conversationId, membership);
 
         await this.participantRepository.remove(membership);
+        // Emit before removing from socket room so the leaving user's own socket receives the event
+        this.chatGateway.emitParticipantLeft(conversationId, { userId: actor.userId, conversationId });
         this.chatGateway.leaveUserFromConversation(actor.userId, conversationId);
-        await this.createSystemMessage(
+        // Fire-and-forget — a system message failure must not turn a successful leave into a 500
+        this.createSystemMessage(
             conversationId,
             actor.userId,
             SystemEvent.PARTICIPANT_LEFT,
             { subject: { id: actor.userId, username: actor.username } },
-        );
+        ).catch((err) => this.logger.error(`Failed to create participant_left system message: ${err}`));
     }
 
     private async createSystemMessage(

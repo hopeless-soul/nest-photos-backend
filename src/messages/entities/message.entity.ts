@@ -8,11 +8,11 @@ import {
   UpdateDateColumn,
   VersionColumn,
 } from 'typeorm';
-import { Conversation } from 'src/conversations/entities/conversation.entity';
-import { User } from 'src/users/entities/user.entity';
-import { MessageType } from 'src/common/enums/message-type.enum';
-import { SystemEvent } from 'src/common/enums/system-event.enum';
-import type { SystemEventData } from 'src/messages/types/system-event-data.types';
+import { Conversation } from '../../conversations/entities/conversation.entity';
+import { User } from '../../users/entities/user.entity';
+import { MessageType } from '../../common/enums/message-type.enum';
+import { SystemEvent } from '../../common/enums/system-event.enum';
+import type { SystemEventData } from '../types/system-event-data.types';
 
 @Entity('messages')
 export class Message {

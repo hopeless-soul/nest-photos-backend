@@ -298,7 +298,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     const room = `conversation:${conversationId}`;
     for (const sid of sockets) {
-      const socket = this.server.sockets.sockets.get(sid) as AuthenticatedSocket | undefined;
+      const socket = this.server?.sockets?.sockets?.get(sid) as AuthenticatedSocket | undefined;
       if (socket) {
         await socket.join(room);
         if (!socket.conversationIds?.includes(conversationId)) {
@@ -315,7 +315,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     const room = `conversation:${conversationId}`;
     for (const sid of sockets) {
-      const socket = this.server.sockets.sockets.get(sid) as AuthenticatedSocket | undefined;
+      const socket = this.server?.sockets?.sockets?.get(sid) as AuthenticatedSocket | undefined;
       if (socket) {
         socket.leave(room);
         socket.conversationIds = (socket.conversationIds ?? []).filter(
@@ -447,7 +447,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   emitParticipantRemoved(
     conversationId: string,
-    payload: { userId: string },
+    payload: { userId: string; conversationId?: string },
   ): void {
     this.server
       .to(`conversation:${conversationId}`)
@@ -456,7 +456,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   emitParticipantLeft(
     conversationId: string,
-    payload: { userId: string },
+    payload: { userId: string; conversationId?: string },
   ): void {
     this.server
       .to(`conversation:${conversationId}`)

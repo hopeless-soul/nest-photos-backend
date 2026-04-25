@@ -1,8 +1,8 @@
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn, VersionColumn } from "typeorm";
 import { Role } from "../enums/role.enum";
 import { Photo } from '../../photos/entities/photo.entity';
-import { ConversationParties } from "src/conversations/entities/conversation-parties.entity";
-import { Message } from "src/messages/entities/message.entity";
+import { ConversationParties } from "../../conversations/entities/conversation-parties.entity";
+import { Message } from "../../messages/entities/message.entity";
 
 @Index(['email'], { unique: true })
 @Index(['username'], { unique: true })
