@@ -1,4 +1,5 @@
 import { IsOptional, IsString, IsUrl, IsUUID, Length, ValidateIf } from 'class-validator';
+import { ApiHideProperty } from '@nestjs/swagger';
 
 export class SendMessageDto {
   @IsOptional()
@@ -23,6 +24,7 @@ export class SendMessageDto {
   @Length(0, 255)
   photoTitle?: string;
 
+  @ApiHideProperty()
   @ValidateIf((o: SendMessageDto) => !o.content && !o.photoId)
   mustHaveContentOrPhoto?: never;
 }
