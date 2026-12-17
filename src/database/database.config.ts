@@ -19,10 +19,10 @@ export const databaseConfig = (config: ConfigService): TypeOrmModuleOptions => (
   // migrations:  [__dirname + '/../migrations/*{.ts,.js}'],
   entities: [Photo, User, Comment, Like, Bookmark],
   autoLoadEntities: true,
-  synchronize: config.get('DB_SYNC') === 'true', // For prod + vercel (env variable)
+  synchronize: config.get('DB_SYNC') === 'true', // set DB_SYNC=false in production
   // dropSchema: config.get('NODE_ENV') === 'development', // Drop schema on dev startup to clear corrupted data  
 
   logging: config.get('NODE_ENV') === 'development',
-  ssl: config.get('NODE_ENV') === 'production' ? { rejectUnauthorized: false } : false,  // required for Neon
+  ssl: config.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false, // opt-in (e.g. Neon); Railway internal DB needs none
 });
 

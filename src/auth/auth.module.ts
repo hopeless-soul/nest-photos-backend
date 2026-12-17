@@ -6,7 +6,7 @@ import { authConfig } from './auth.config';
 import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth.controller';
 import { LocalStrategy } from './strategies/local.strategy';
-import { JwtStrategy } from './strategies/jst.strategy';
+import { JwtStrategy } from './strategies/jwt.strategy';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { OptionalJwtGuard } from '../common/guards/optional-jwt.guard';
 import { UsersModule } from '../users/users.module';

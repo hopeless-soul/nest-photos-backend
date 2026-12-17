@@ -4,12 +4,8 @@ import { ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
-let app;
-
 async function bootstrap() {
-  if (app) return app;
-
-  app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule);
 
   app.use(helmet()); // Adds security headers to responses
 
@@ -50,19 +46,8 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, options);
   SwaggerModule.setup('api', app, document);
 
-  await app.init(); // use init() instead of listen() for serverless
-
-  return app;
+  // Railway injects PORT; bind to all interfaces so the proxy can reach us
+  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
 
-// ✅ Local development
-if (process.env.NODE_ENV !== 'production') {
-  bootstrap().then(app => app.listen(process.env.PORT ?? 3000));
-}
-
-// ✅ Vercel serverless handler
-export default async (req: any, res: any) => {
-  const app = await bootstrap();
-  const expressInstance = app.getHttpAdapter().getInstance();
-  expressInstance(req, res);
-};
+bootstrap();

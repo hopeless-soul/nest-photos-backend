@@ -21,5 +21,5 @@ export default new DataSource({
     entities: [User, Photo, Comment, Like, Bookmark, Conversation, ConversationParties, Message],
     migrations: ['src/migrations/*.ts'],
     synchronize: false,
-    ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+    ssl: process.env.DB_SSL === 'true' ?{ rejectUnauthorized: false } : false,
 });

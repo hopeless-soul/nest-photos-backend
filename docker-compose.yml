@@ -1,17 +1,20 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: o2shop-postgres
+    container_name: photos-postgres
     environment:
-      POSTGRES_USER: o2shop_postgres
-      POSTGRES_PASSWORD: o2shop_password
-      POSTGRES_DB: o2shop_db
+      # Same credentials the app reads from .env, so both always match
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+      POSTGRES_DB: ${DB_NAME:-nestdb}
     ports:
-      - "5432:5432"
+      # Host port 5433 avoids clashing with a native Postgres on 5432.
+      # Containers talk to each other on 5432 via the "postgres" host.
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U o2shop_postgres -d o2shop_db"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -20,11 +23,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      target: builder
     container_name: photos-app
     env_file: .env
     environment:
       DB_HOST: postgres
+      DB_PORT: 5432   # internal port; .env uses the host-published 5433
     ports:
       - "3000:3000"
     depends_on:

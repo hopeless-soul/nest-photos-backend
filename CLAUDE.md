@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **Frontend agent note:** This backend runs at `http://localhost:3000` in dev and is deployed to Vercel serverless in production. The paired frontend is a Next.js 16 (App Router) app at `http://localhost:4000`. All frontend integration notes are marked **[Frontend]**.
+> **Frontend agent note:** This backend runs at `http://localhost:3000` in dev and is deployed to Railway in production. The paired frontend is a Next.js 16 (App Router) app at `http://localhost:4000`. All frontend integration notes are marked **[Frontend]**.
 
 ---
 
@@ -49,7 +49,10 @@ DB_NAME=nestdb
 DB_SYNC=true
 JWT_SECRET=<secret>
 FRONTEND_URL=               # optional, added as extra CORS origin
+DB_SSL=false                # set true only for external DBs that require SSL (e.g. Neon)
 ```
+
+**Run locally:** `pnpm start:dev` with a local Postgres and `.env`, or `docker compose up` (Postgres + app with hot reload). To use Neon locally, set `DB_SSL=true` (already in `.env.neon`) and run with `ENV_FILE=.env.neon`.
 
 `DB_SYNC=true` auto-syncs schema on startup — set to `false` in production.
 
@@ -293,10 +296,11 @@ Credentials: true
 
 ## Deployment
 
-- `src/main.ts` exports a default async handler for Vercel serverless
-- `vercel.json` routes all requests to `src/main.ts`
-- In production: skips `app.listen()`, exports Express handler
-- SSL enabled for Neon DB (`rejectUnauthorized: false`)
+- Deployed on **Railway** as a long-running Node process (`node dist/main.js`, see `Dockerfile`)
+- `src/main.ts` always calls `app.listen(process.env.PORT ?? 3000, '0.0.0.0')`; Railway injects `PORT`
+- DB: Railway Postgres plugin; map `DB_HOST/PORT/USERNAME/PASSWORD/NAME` to the plugin's `PG*` variables
+- `DB_SSL=true` enables SSL (`rejectUnauthorized: false`), needed only for external DBs like Neon; leave unset on Railway internal DB
+- Set `DB_SYNC=false` after the first deploy; set `FRONTEND_URL` to the Vercel frontend origin (CORS + socket.io)
 
 ---
 
